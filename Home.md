@@ -1,11 +1,10 @@
-Welcome to the DailyLearning wiki!
-
+> Welcome to the Learning wiki!
 
 ## Cocoa
 
 ### 内存管理
 
-
+[内存管理](https://github.com/FrizzleFur/DailyLearning/wiki/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86)
 
 ### Runtime
 
@@ -14,7 +13,6 @@ Welcome to the DailyLearning wiki!
 
 ## Continue Integration
 
-
 ### Git 
 
 [Git 笔记系列](https://github.com/FrizzleFur/DailyLearning/wiki/Git)
@@ -22,4 +20,3 @@ Welcome to the DailyLearning wiki!
 ### Jenkins
 
 [Jenkins自动化ipa打包](https://github.com/FrizzleFur/DailyLearning/wiki/Jenkins%E8%87%AA%E5%8A%A8%E5%8C%96ipa%E6%89%93%E5%8C%85)
-
