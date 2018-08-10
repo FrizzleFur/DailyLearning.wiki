@@ -1,1 +1,1 @@
-### Git
+### [Git入门教程系列](https://github.com/FrizzleFur/DailyLearning/wiki/Git)
