@@ -3,11 +3,23 @@ Welcome to the DailyLearning wiki!
 
 ## Cocoa
 
+### 内存管理
+
+
 
 ### Runtime
+
+[Runtime的魔法世界](https://github.com/FrizzleFur/DailyLearning/wiki/Runtime%E7%9A%84%E9%AD%94%E6%B3%95%E4%B8%96%E7%95%8C)
 
 
 ## Continue Integration
 
 
+### Git 
+
+[Git 笔记系列](https://github.com/FrizzleFur/DailyLearning/wiki/Git)
+
+### Jenkins
+
+[Jenkins自动化ipa打包](https://github.com/FrizzleFur/DailyLearning/wiki/Jenkins%E8%87%AA%E5%8A%A8%E5%8C%96ipa%E6%89%93%E5%8C%85)
 
