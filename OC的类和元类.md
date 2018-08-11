@@ -7,7 +7,6 @@ NSString *str = [[NSString alloc] initWithString:@"This is a string"];
 ```
 常说的实例对象其实是指向对象内存地址的指针。
 ![实例对象.png](http://oc98nass3.bkt.clouddn.com/15112506999252.png)
-<!-- more -->
 
 ### 三、 命名规范
 OC的方法名可能很长，但是是为了避免歧义，在命名方面，先要保证表达清楚，没有歧义，然后再考虑长度优化。
