@@ -2,7 +2,7 @@
 
 ###  进一步熟悉内存机制
 
-```
+```objc
 NSString *str = [[NSString alloc] initWithString:@"This is a string"];
 ```
 常说的实例对象其实是指向对象内存地址的指针。
@@ -66,20 +66,46 @@ method_imp->调用函数 通过函数指针调用函数
 使用`method_exchangeImplemetations`(`originalMethod, swappedMethod`);实现运行时的`Selector`交换
 ![methodSwizzing](http://oc98nass3.bkt.clouddn.com/15112511121054.png)
 
-### 五、 类和元类
 
-#### 1. 理解类
+## 类和元类
+
+### class对象
+
+我们通过class方法或runtime方法得到一个class对象。class对象也就是类对象
+
+```objc
+Class objectClass1 = [object1 class];
+Class objectClass2 = [object2 class];
+Class objectClass3 = [NSObject class];
+
+// runtime
+Class objectClass4 = object_getClass(object1);
+Class objectClass5 = object_getClass(object2);
+NSLog(@"%p %p %p %p %p", objectClass1, objectClass2, objectClass3, objectClass4, objectClass5);
+```
+
+**每一个类在内存中有且只有一个class对象。可以通过打印内存地址证明**
+
+class对象在内存中存储的信息主要包括：
+
+1. isa指针
+2. superclass指针
+3. 类的属性信息（@property），类的成员变量信息（ivar）
+4. 类的对象方法信息（instance method），类的协议信息（protocol）
+![](http://oc98nass3.bkt.clouddn.com/15340396676516.jpg)
+
+### 1. 理解类的概念
 
 比起类，可能对象的概念更熟悉一点，这是对象的定义：
 ![对象的结构体](http://oc98nass3.bkt.clouddn.com/15112508168734.png)
 
 你会发现有一个定义成`Class`类型的`isa`，这是实例对象用以表明其所属类型的，指向`Class`对象的指针。通过`Class`搭建了类的继承体系(`class hirerarchy`)。
 
-
 其实类也是对象，打开定义的头文件，发现是用一个结构体来存储类的信息。
 
 ![类的结构体](http://oc98nass3.bkt.clouddn.com/15112508358881.png)
-```
+
+```objc
 typedef struct objc_class *Class;
 struct objc_class {
     Class isa; // 指向metaclass 
@@ -94,6 +120,7 @@ struct objc_class {
     struct old_protocol_list *protocols;  // 存储该类遵守的协议 
 }
 ```
+
 类的结构体存放着该类的信息：类的方法列表，实例变量，协议，父类等信息。
 每个类的`isa`指针指向该类的所属类型元类(`metaClass`),用来表述类对象的数据。每个类仅有一个类对象，而每个类对象仅有一个与之相关的”元类”。
 比如一个继承`NSObjct`名叫SomeClass的类，其继承体系如下:
@@ -103,28 +130,35 @@ struct objc_class {
 
 [Programming with Objective-C](https://developer.apple.com/library/content/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/DefiningClasses/DefiningClasses.html)的说法就是：`Classes Are Blueprints for Objects`,  类是对象的抽象设计图。
 
-#### 2. 查询类型信息
+### 2. 查询类型信息
+
 有时候会需要查询一个"objct"对象的所属的类，有人会这样写：
-```
+
+```objc
 id objct = /* ... */
 if ([objct class] == [SomeClass class]) {
 	//objct is an instance of SomeClass.
 }
 ```
+
 其实`Objective-C`中提供了专门用于查询类型信息的方法，由于`runtime`在运行时的动态性，对于对象所属类的查询，建议使用`isKindOfClass`和`isMemberOfClass`,因为某些对象可能实现了消息转发功能，从而判断可能不准确.
 
-#### 3. 理解元类（``meta class``）
-为了调用类里的方法，类的isa指针必须指向包含这些类方法的类结构体。
-这就引出了元类的定义：元类是类对象的类。
-简单说就是：
-当你给对象发送消息时，消息是在寻找这个对象的类的方法列表。
-当你给类发消息时，消息是在寻找这个类的元类的方法列表。
-元类是必不可少的，因为它存储了类的类方法。每个类都必须有独一无二的元类，因为每个类都有独一无二的类方法。
+### 3. 理解元类（`meta class`）
 
-####  4."元类的类”
+为了调用类里的方法，类的isa指针必须指向包含这些类方法的类结构体。
+这就引出了元类的定义：**元类是类对象的类**。
+简单说就是：
+* 当你给对象发送消息时，消息是在寻找这个对象的类的方法列表。
+* 当你给类发消息时，消息是在寻找这个类的元类的方法列表。
+* 元类是必不可少的，因为它存储了类的类方法。每个类都必须有独一无二的元类，因为每个类都有独一无二的类方法。
+
+###  4."元类的类”
+
 元类，就像之前的类一样，它也是一个对象。你也可以调用它的方法。自然的，这就意味着他必须也有一个类。
-所有的元类都使用根元类（继承体系中处于顶端的类的元类）作为他们的类。这就意味着所有`NSObject`的子类（大多数类）的元类都会以`NSObject`的元类作为他们的类
-根据这个规则，所有的元类使用根元类作为他们的类，根元类的元类则就是它自己。也就是说基类的元类的`isa`指针指向他自己。
+
+* 所有的元类都使用根元类（继承体系中处于顶端的类的元类）作为他们的类。**这就意味着所有`NSObject`的子类（大多数类）的元类都会以`NSObject`的元类作为他们的类**
+* 所有的元类使用根元类作为他们的类，根元类的元类则就是它自己。也就是说基类的元类的`isa`指针指向他自己。
+
 关于这两点，原文是这样描述的：
 
 **A metaclass is an instance of the root class's metaclass; the root   metaclass is itself an instance of the root metaclass.**
@@ -135,8 +169,8 @@ if ([objct class] == [SomeClass class]) {
 
 ![类的图解.png](http://upload-images.jianshu.io/upload_images/225323-e6115d1e3d6d0e86.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
+### 5.类和元类的继承
 
-#### 5.类和元类的继承
 类用`super_class`指针指向了超类，同样的，元类用`super_class`指向类的`super_class`的元类。
 说的更拗口一点就是，根元类把它自己的基类设置成了`super_class`。
 在这样的继承体系下，所有实例、类以及元类（`meta class`）都继承自一个基类。
@@ -170,6 +204,9 @@ if ([objct class] == [SomeClass class]) {
 
 以`-`开头的方法是实例方法。它属于类的某一个或某几个实例对象，即类对象必须实例化后才可以使用的方法，将消息发送给实例对象：
 
+成员变量的值时存储在实例对象中的，因为只有当创建实例对象的时候才为成员变赋值。但是成员变量叫什么名字，是什么类型，只需要有一份就可以了。所以存储在class对象中。
+
+
 #### `self`到底是什么
 
 `self`的规则大家需要记住下面的规则：
@@ -195,6 +232,129 @@ if ([objct class] == [SomeClass class]) {
 * 静态方法修改的是类的状态，而对象修改的是各个对象的状态。
 * **类的实例调用是在类的生命周期中存在，当类没有了以后，对应的实例也就没有了，对应的方法也就没有了**。静态类不然，只要你引用了那个静态类的命名空间，它就会一直存在，直到我们退出系统。
 
+## isa 指针
+
+Objective-C 对象都是 C 语言结构体，所有的对象都包含一个类型为  isa 的指针，
+所有继承自 NSObject 的类实例化后的对象都会包含一个类型为 isa_t 的结构体。
+
+![](http://oc98nass3.bkt.clouddn.com/15340400765116.jpg)
+
+从上图中可以看出，不只是实例会包含一个 isa 结构体，所有的类也有这么一个 isa。在 ObjC 中 Class 的定义也是一个名为 objc_class 的结构体，如下：
+
+```objc
+struct objc_class : objc_object {
+    isa_t isa;
+    Class superclass;
+    cache_t cache;
+    class_data_bits_t bits;
+};
+```
+
+### 对象的isa指针指向哪里
+
+当对象调用实例方法的时候，我们上面讲到，实例方法信息是存储在class类对象中的，那么要想找到实例方法，就必须找到class类对象，那么此时isa的作用就来了。
+
+```objc
+[stu studentMethod];
+```
+
+* instance的isa指向class，当调用对象方法时，通过instance的isa找到class，最后找到对象方法的实现进行调用。
+
+当类对象调用类方法的时候，同上，类方法是存储在meta-class元类对象中的。那么要找到类方法，就需要找到meta-class元类对象，而class类对象的isa指针就指向元类对象
+
+```objc
+[Student studentClassMethod];
+```
+
+* class的isa指向meta-class
+当调用类方法时，通过class的isa找到meta-class，最后找到类方法的实现进行调用
+![](http://oc98nass3.bkt.clouddn.com/15340403445496.jpg)
+
+* 当对象调用其父类对象方法的时候，又是怎么找到父类对象方法的呢？，此时就需要使用到class类对象superclass指针。
+
+* 当Student的instance对象要调用Person的对象方法时，会先通过isa找到Student的class，然后通过superclass找到Person的class，最后找到对象方法的实现进行调用，同样如果Person发现自己没有响应的对象方法，又会通过Person的superclass指针找到NSObject的class对象，去寻找响应的方法
+
+* 当类对象调用父类的类方法时，就需要先通过isa指针找到meta-class，然后通过superclass去寻找响应的方法
+
+### 实例对象和类对象
+
+* 实例对象的isa指针指向类对象，类对象的isa指针指向元类对象，当instance调用instanceMethod方法时，类对象的isa指针找到类对象的isa指针，然后在类对象中查找对象方法，如果没有找到，就通过类对象的superclass指针找到父类对象，接着去寻找instanceMethod方法。
+
+* 因为在 Objective-C 中，对象的方法并没有存储于对象的结构体中（如果每一个对象都保存了自己能执行的方法，那么对内存的占用有极大的影响）。
+
+* 当实例方法被调用时，它要通过自己持有的 isa 来查找对应的类，然后在这里的 class_data_bits_t 结构体中查找对应方法的实现。同时，每一个 objc_class 也有一个指向自己的父类的指针 super_class 用来查找继承的方法。
+
+* 实例方法调用时，通过对象的 `isa` 在类中获取方法的实现
+* 类方法调用时，通过类的 `isa` 在**元类**中获取方法的实现
+
+![](http://oc98nass3.bkt.clouddn.com/15328565624560.jpg)
+
+[从 NSObject 的初始化了解 isa](https://draveness.me/isa)
+
+`Objective-C`中对象最重要的特性是你可以向它们发送消息：
+
+```objc
+[@"stringValue" writeToFile:@"/file.txt" atomically:YES encoding:NSUTF8StringEncoding error:NULL];
+```
+
+这是有效的，因为当您向Objective-C对象（如此处的NSCFString）发送消息时，运行时遵循对象的isa指针来获取对象的Class（在本例中为NSCFString类）。然后，类包含一个适用于该类的所有对象的方法列表和一个指向超类的指针，以查找继承的方法。运行时查看类和超类上的方法列表，找到与消息选择器匹配的方法（在上面的例子中，NSString的writeToFile:atomically:encoding:error ）。然后运行时调用该方法的函数（IMP）。
+
+重要的是，Class定义了什么样的消息可以发送给对象。
+
+
+## 元类
+
+现在，正如您可能已经知道的那样，Objective-C中的一个类也是一个对象。这意味着您可以向类发送消息。
+
+```objc
+typedef struct objc_class *Class;
+struct objc_class {
+    Class isa;
+    Class super_class;
+    /* followed by runtime specific details... */
+};
+```
+
+但是，为了让我们在Class上调用一个方法，Class的isa指针本身必须指向一个Class结构，并且该Class结构必须包含我们可以在Class上调用的Methods列表。
+这引出了元类的定义：元类是Class对象的类。
+
+* 向对象发送消息时，将在对象类的方法列表中查找该消息。
+* 当您向类发送消息时，将在元类的方法列表中查找该消息。
+
+* 元类是必不可少的，因为它存储了类的类方法。每个Class必须有一个唯一的元类，因为每个Class都有一个可能唯一的类方法列表。
+
+* 所有元类都使用基类的元类（其继承层次结构中顶级类的元类）作为它们的类。这意味着对于所有来自NSObject（大多数类）的类，元类都将NSObject元类作为其类。
+
+* 遵循所有元类使用基类的元类作为其类的规则，任何基础元类都将是它自己的类（它们的isa指针指向它们自己）。这意味着NSObject元类上的isa指针指向它自己（它是它自己的一个实例）。
+
+* 基类(NSObject)的元类将其super_class设置为基类(NSObject)本身。
+
+* 此继承层次结构的结果是层次结构中的所有实例，类和元类都继承自这个层次结构的基类。
+* 这意味着对于NSObject层次结构中的所有实例，类和元类，所有_NSObject实例方法_都是有效的。对于类和元类，所有_NSObject类方法_也是有效的。
+
+* 元类将始终确保Class对象包含该层次结构中基类的所有实例方法和类方法，以及中间所有的类方法。对于来自NSObject的类，这意味着所有NSObject实例和协议方法都是为所有Class（和meta-class）对象定义的。
+
+* 所有元类本身都使用基类的元类（NSObject元类用于NSObject层次结构类）作为它们的类，包括基类级元类，它是运行时中唯一的自己定义自己的类
+
+```objc
+//runtime中传入类对象此时得到的就是元类对象
+Class objectMetaClass = object_getClass([NSObject class]);
+// 而调用类对象的class方法时得到还是类对象，无论调用多少次都是类对象
+Class cls = [[NSObject class] class];
+Class objectClass3 = [NSObject class];
+class_isMetaClass(objectMetaClass) // 判断该对象是否为元类对象
+NSLog(@"%p %p %p", objectMetaClass, objectClass3, cls); // 后面两个地址相同，说明多次调用class得到的还是类对象
+```
+
+**每个类在内存中有且只有一个meta-class对象。**
+meta-class对象和class对象的内存结构是一样的，但是用途不一样，在内存中存储的信息主要包括
+
+1.  isa指针
+2.  superclass指针
+3.  类的类方法的信息（class method）
+meta-class对象和class对象的内存结构是一样的，所以meta-class中也有类的属性信息，类的对象方法信息等成员变量，但是其中的值可能是空的。
+
+
 ## 分类(category)
 
 ### 概念
@@ -214,6 +374,25 @@ struct objc_category {
   struct objc_method_list *class_methods       OBJC2_UNAVAILABLE; // 类方法列表
   struct objc_protocol_list *protocols         OBJC2_UNAVAILABLE; // 分类所实现的协议列表
 }
+
+struct category_t {
+    const char *name;
+    classref_t cls;
+    struct method_list_t *instanceMethods; // 对象方法
+    struct method_list_t *classMethods; // 类方法
+    struct protocol_list_t *protocols; // 协议
+    struct property_list_t *instanceProperties; // 属性
+    // Fields below this point are not always present on disk.
+    struct property_list_t *_classProperties;
+
+    method_list_t *methodsForMeta(bool isMeta) {
+        if (isMeta) return classMethods;
+        else return instanceMethods;
+    }
+
+    property_list_t *propertiesForMeta(bool isMeta, struct header_info *hi);
+};
+
 ```
 
 通过上面我们可以发现，这个结构体主要包含了分类定义的实例方法与类方法，其中instance_methods 列表是 objc_class 中方法列表的一个子集，而class_methods列表是元类方法列表的一个子集。但这个结构体里面，**没有属性列表**。
@@ -222,7 +401,7 @@ struct objc_category {
 2. 分类中的可以写@property, 但不会生成setter/getter方法, 也不会生成实现以及私有的成员变量（编译时会报警告）;我们知道在一个类中用@property声明属性，编译器会自动帮我们生成_成员变量和setter/getter，但分类的指针结构体中，根本没有属性列表。 x以在分类中用@property声明属性，既无法生成_成员变量也无法生成setter/getter。
 因此结论是：我们可以用@property声明属性，编译和运行都会通过，只要不使用程序也不会崩溃。但如果调用了_成员变量和setter/getter方法，报错就在所难免了。
 3. 可以在分类中访问原有类中.h中的属性;
-4. 如果分类中有和原有类同名的方法, 会优先调用分类中的方法, 就是说会忽略原有类的方法。**所以同名方法调用的优先级为 分类 > 本类 > 父类。因此在开发中尽量不要覆盖原有类**;
+4. **如果分类中有和原有类同名的方法, 会优先调用分类中的方法**, 就是说会忽略原有类的方法。所以同名方法调用的优先级为 分类 > 本类 > 父类。因此在开发中尽量不要覆盖原有类;
 5. **如果多个分类中都有和原有类中同名的方法,那么调用该方法的时候执行谁由编译器决定；编译器会执行最后一个参与编译的分类中的方法**。
 
 ### 分类格式：
@@ -235,7 +414,12 @@ struct objc_category {
 @end
 ```
 
-### Runtime手动添加变量setter/getter方法
+### 分类的方法
+  
+分类中的对象方法依然是存储在类对象中的，同对象方法在同一个地方，那么调用步骤也同调用对象方法一样。如果是类方法的话，也同样是存储在元类对象中。
+那么分类方法是如何存储在类对象中的，我们来通过源码看一下分类的底层结构。
+
+### 手动添加变量setter/getter方法
 
 ```objc
 #import <objc/runtime.h>
@@ -307,9 +491,109 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 * .(点语法）是访问类的属性，本质是调用set、get方法。
 * ->是访问成员变量，但成员变量默认受保护，所以常常报错，手动设为public即可解决
 
-## isa指针
+## Load 和initialize & init
 
-实例对象的isa指针指向类对象，类对象的isa指针指向元类对象，当p调用run方法时，类对象的isa指针找到类对象的isa指针，然后在类对象中查找对象方法，如果没有找到，就通过类对象的superclass指针找到父类对象，接着去寻找run方法。
+### Load方法
+
+1. Load， initialize， init
+
+```objc	
++ (void)load{
+    NSLog(@"%s",__func__);
+}
+ + (void)initialize{
+    [super initialize];
+    NSLog(@"%s %@",__func__,[self class]);
+}
+ - (instancetype)init{
+    if (self = [super init]) {
+        NSLog(@"%s",__func__);
+    }
+    return self;
+}
+```
+
+* load方法会在程序启动就会调用，当装载类信息的时候就会调用。
+* load方法在这个文件被程序装载时调用。只要是在Compile Sources中出现的文件总是会被装载，这与这个类是否被用到无关，因此load方法总是在main函数之前调用。
+* 如果一个类实现了load方法，在调用这个方法前会首先调用父类的load方法。而且这个过程是自动完成的，并不需要我们手动实现：
+* **由于调用load方法时的环境很不安全，我们应该尽量减少load方法的逻辑**。另一个原因是load方法是线程安全的，它内部使用了锁，所以我们应该避免线程阻塞在load方法中。
+* 优先调用类的load方法，之后调用分类的load方法。
+
+
+一个常见的使用场景是在load方法中实现`Method Swizzle`：
+
+```objc
+// In Other.m
++ (void)load {
+    Method originalFunc = class_getInstanceMethod([self class], @selector(originalFunc));
+    Method swizzledFunc = class_getInstanceMethod([self class], @selector(swizzledFunc));
+    
+    method_exchangeImplementations(originalFunc, swizzledFunc);
+}
+```
+
+### initialize
+
+这个方法在第一次给某个类发送消息时调用（比如实例化一个对象），并且只会调用一次。initialize方法实际上是一种惰性调用，也就是说如果一个类一直没被用到，那它的initialize方法也不会被调用，这一点有利于节约资源。
+
+虽然initialize方法对一个类而言只会调用一次，但这里由于出现了两个类，所以调用两次符合规则，但不符合我们的需求。正确使用initialize方法的姿势如下：
+
+```objc
+// In Parent.m
++ (void)initialize {
+    if (self == [Parent class]) {
+        NSLog(@"Initialize Parent, caller Class %@", [self class]);
+    }
+}
+```
+
+加上判断后，就不会因为子类而调用到自己的initialize方法了。
+
+	1. load和initialize方法都会在实例化对象之前调用，以main函数为分水岭，前者在main函数之前调用，后者在之后调用。这两个方法会被自动调用，不能手动调用它们。
+	2. load和initialize方法都不用显示的调用父类的方法而是自动调用，即使子类没有initialize方法也会调用父类的方法，而load方法则不会调用父类。
+	3. load方法通常用来进行Method Swizzle，initialize方法一般用于初始化全局变量或静态变量。
+	4. load和initialize方法内部使用了锁，因此它们是线程安全的。实现时要尽可能保持简单，避免阻塞线程，不要再使用锁。
+
+**load先在main函数之前加载，初始化类，然后initialize是类的一个懒加载**，如果没有使用这个类就不回去调用这个方法，默认只加载一次，而且发生在init方法之前。还有,创建子类的时候，子类会去调用父类的 + initialize 方法。
+
+#### initialize方法和init区别详解
+
+```objc
+#import "Father.h"
+ 
+@implementation Father
+ 
++(void)initialize
+{
+    NSLog(@"Father中的 initialize 方法执行");
+}
+ 
+-(Father *)init
+{
+    NSLog(@"Father中的 init 方法执行");
+    return [super init];
+}
+ 
+@end
+
+#import "Father.h"  
+  
+@interface Son : Father  
+  
+@end  
+```
+
+![](http://oc98nass3.bkt.clouddn.com/15335755081498.jpg)
+
+从以上图中可以看出，
+- Father类实例化3次，initialize执行一次，init执行3次
+- Son继承自Father,当Son实例化一次的时候，其它父类中的initialize执行一次,init方法执行一次
+
+#### initialize不是init
+
+initialize在这个类第一次被调用的时候比如[[class alloc] init]会调用一次initialize方法,不管创建多少次这个类,都只会调用一次这个方法,我们用它来初始化静态变量,而init方法是只要这个类被调用,就会调用这个init方法,这个类被调用几次,这个init方法就会被调用几次,当有一个类继承这个类,是这个类的子类的时候,当子类被调用的时候比如子类被[[class alloc] init]的时候,父类的initialize和init方法都会被调用一次,
+
+在程序运行过程中，它会在你程序中每个类调用一次initialize。这个调用的时间发生在你的类接收到消息之前，但是在它的父类接收到initialize之后。
 
 ## 总结
 
@@ -318,7 +602,15 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 3. 元类(`meta class`)是`Class`对象的类。每个类（`Class`）都有自己独一无二的元类（每个类都有自己第一无二的方法列表）。这意味着所有的类对象都不同。所有的元类使用基类的元类作为自己的基类，对于顶层基类的元类也是一样，只是它指向自己而已。
 4. 理解类与元类的关系有利理解OC面向对象的思想，了解类的继承关系。对类这个概念更加熟悉。
 
+### 对isa、superclass总结
 
+* instance的isa指向class
+* class的isa指向meta-class
+* meta-class的isa指向基类的meta-class，基类的isa指向自己
+* class的superclass指向父类的class，如果没有父类，superclass指针为nil
+* meta-class的superclass指向父类的meta-class，基类的meta-class的superclass指向基类的class
+* instance调用对象方法的轨迹，isa找到class，方法不存在，就通过superclass找父类
+* class调用类方法的轨迹，isa找meta-class，方法不存在，就通过superclass找父类
 
 ### 参考阅读
 
@@ -326,6 +618,10 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 2. [Effective Objective C 2.0](https://book.douban.com/subject/25829244/)
 3. [Objective-C Runtime](http://tech.glowing.com/cn/objective-c-runtime/)
 4. [Objective-C 中的元类（meta class）是什么？](http://ios.jobbole.com/81657/)
-5. [Classes and metaclasses](http://www.sealiesoftware.com/blog/archive/2009/04/14/objc_explain_Classes_and_metaclasses.html) 这篇文章主要为我们阐述在OC面向对象思想中，对象，类和元类的关系，类作为对象的角度去看OC是如何管理对象、类、元类之间的关系的。
-6. [Objective-C中的实例方法、类方法、Category、Protocol | 程序员说](http://www.devtalking.com/articles/method-category-protocol/)
-7. [iOS分类(category),类扩展(extension)—史上最全攻略 - 简书](https://www.jianshu.com/p/9e827a1708c6)
+5. [What is a meta-class in Objective-C?](http://www.cocoawithlove.com/2010/01/what-is-meta-class-in-objective-c.html)
+6. [iOS底层原理总结 - 探寻OC对象的本质 - 简书](https://www.jianshu.com/p/aa7ccadeca88#iOS%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E6%80%BB%E7%BB%93%20-%20%E6%8E%A2%E5%AF%BBOC%E5%AF%B9%E8%B1%A1%E7%9A%84%E6%9C%AC%E8%B4%A8)
+7. [Classes and metaclasses](http://www.sealiesoftware.com/blog/archive/2009/04/14/objc_explain_Classes_and_metaclasses.html) 这篇文章主要为我们阐述在OC面向对象思想中，对象，类和元类的关系，类作为对象的角度去看OC是如何管理对象、类、元类之间的关系的。
+8. [Objective-C中的实例方法、类方法、Category、Protocol | 程序员说](http://www.devtalking.com/articles/method-category-protocol/)
+9. [iOS分类(category),类扩展(extension)—史上最全攻略 - 简书](https://www.jianshu.com/p/9e827a1708c6)
+10. [iOS底层原理总结 - Category的本质 - 简书](https://www.jianshu.com/p/fa66c8be42a2)
+11. [Category的本质<一> - 简书](https://www.jianshu.com/p/da463f413de7)
