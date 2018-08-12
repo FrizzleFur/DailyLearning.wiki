@@ -1,6 +1,6 @@
 >  `Runtime`一直被一些开发者津津乐道，它强大的API可以帮助你更好的理解OC的运行时机制，也是项目中不可缺少的“黑魔法”。本篇将结合一些优秀的`Runtime`文章，简单介绍`Runtime`原理以及其应用。
 
-### 一、`Runtime`运行时的机制
+## 一、`Runtime`运行时的机制
 
 * 对于C语言，函数的调用在编译的时候会决定调用哪个函数。 在编译阶段，C语言调用未实现的函数就会报错。
 * 对于`Objective-C`的函数，属于动态调用过程，在编译的时候并不能决定真正调用哪个函数，只有在真正运行的时候才会根据函数的名称找到对应的函数来调用。在编译阶段，`Objective-C`可以调用任何函数，即使这个函数并未实现，只要声明过就不会报错。
@@ -8,7 +8,9 @@
 * `Objective-C`语言是一门动态语言，它将很多静态语言在编译和链接时期做的事放到了运行时来处理。这种动态语言的优势在于：我们写代码时更具灵活性，如我们可以把消息转发给我们想要的对象，或者随意交换一个方法的实现等。
 * 这种特性意味着`Objective-C`不仅需要一个编译器，还需要一个运行时系统来执行编译的代码。对于`Objective-C`来说，这个运行时系统就像一个操作系统一样：它让所有的工作可以正常的运行。这个运行时系统即`Objc Runtime`。`Objc Runtime`其实是一个`Runtime`库，它基本上是用C和汇编写的，这个库使得C语言有了面向对象的能力。
 
-### 二、`Runtime`运行时的作用
+<!-- more -->
+
+## 二、`Runtime`运行时的作用
 
 * 能获得某个类的所有成员变量
 * 能获得某个类的所有属性
@@ -19,7 +21,7 @@
 * 字典转模型
 * `Runtime`归档/反归档
 
-### 三、`Runtime`运行时的优点
+## 三、`Runtime`运行时的优点
 
 1. 实现多继承`Multiple Inheritance`
 2. `Method Swizzling`
@@ -205,11 +207,29 @@ struct objc_method_description {
 
 当执行了`[receiver message]`的时候，相当于向`receiver`发送一条消息`message`。`Runtime`会根据`reveiver`能否处理这条`message`，从而做出不同的反应。
 
-#### 方法（消息机制）的调用流程
+#### 方法的调用流程
 
 消息直到运行时才绑定到方法的实现上。编译器会将消息表达式`[receiver message]`转化为一个消息函数，即`objc_msgSend(receiver, selector)`。	
+![](http://oc98nass3.bkt.clouddn.com/2017-08-15-15027671461420.png)
 
 ##### 	objc_msgSend
+
+Objective-C 方法的调用，会转换成消息发送的代码，如 id objc_msgSend(id self, SEL op, ...);
+
+```objc
+MyClass *myObject = [[MyClass alloc] initWithString:@"someString"];
+```
+
+上述代码会被编译器转换成：
+
+```objc
+class myClass = objc_getClass("MyClass");
+SEL allocSelector = @selector(alloc);
+MyClass *myObject1 = objc_msgSend(myClass, allocSelector);
+
+SEL initSelector = @selector(initWithString:);
+MyClass *myObject2 = objc_msgSend(myObject1, initSelector, @"someString");
+```
 
 `objc_msgSend`做了如下事情：
 
