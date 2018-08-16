@@ -82,4 +82,4 @@
 
 ## 事件传递 & 视图响应
 
-请参考：
+请参考：[事件分发传递和响应链](https://github.com/FrizzleFur/DailyLearning/wiki/%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E4%BC%A0%E9%80%92%E5%92%8C%E5%93%8D%E5%BA%94%E9%93%BE)
