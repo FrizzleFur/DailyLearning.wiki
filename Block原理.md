@@ -189,9 +189,9 @@ __main_block_impl_0(void *fp, struct __main_block_desc_0 *desc, int flags=0) {
 
 ## Block截获自动变量
 
+
 > **Blocks中Block表达式截获所使用的自动变量的值，即保存该自动变量的瞬间值**。因为Block表达式保存了自动变量的值，所以在执行Block语法后，即使改写Block中使用的自动变量的值也不会影响Block执行时的自动变量的值。
 > 在 ARC 开启的情况下，将只会有 NSConcreteGlobalBlock 和 NSConcreteMallocBlock 类型的 block。
-
 
 我们知道，Block可以截获自动变量，但是实现原理是什么呢？我们先把Block截获自动变量源代码通过clang转换一下。
 ![](http://oc98nass3.bkt.clouddn.com/15341973496169.jpg)
@@ -243,6 +243,11 @@ int main(int argc, const char * argv[]) {
 ### _NSConcreteGlobalBlock
 
 是设置在程序的全局数据区域（.data区）中的Block对象。在全局声明实现的block 或者 没有用到自动变量的block为_NSConcreteGlobalBlock，生命周期从创建到应用程序结束。
+
+* 定义在函数外面的block是global的，
+* block在函数内部，但是没有捕获任何自动变量，那么它也是全局的。
+
+比如下面这样的代码：
 
 *   全局block：
 
@@ -296,7 +301,9 @@ _NSConcreteStackBlock类型的block有闭包行为，也就是有访问外部变
 ### _NSConcreteMallocBlock
 
 * _NSConcreteMallocBlock：	堆Block就是一个Block被copy到堆上，堆Block会持有外部引用对象，所以会导致可能的对象延迟释放，或者循环引用的问题。（在MRC下，局部变量如果没有用_Block，在Block中会对其进行copy操作，而用了__block则只会引用其地址，这也就是为什么改变局部变量需要用__block修饰了）
+
 例子：
+
 ```objc
 void exampleB_addBlockToArray(NSMutableArray *array) {
     char b = 'B';
@@ -510,7 +517,10 @@ int main(int argc, const char * argv[]) {
 对于用 __block 修饰的外部变量引用，block 是复制其引用地址来实现访问的，如下图所示（图片来自 这里）：
 ![](http://oc98nass3.bkt.clouddn.com/15342438036044.jpg)
 
-### __weak和 __block的区别
+### __weak
+
+__weak添加之后，person在作用域执行完毕之后就被销毁了。
+
 
 ```objc
 __block typeof(self)weakSelf = self;  MRC
@@ -519,6 +529,8 @@ __weak typeof(self)weakSelf = self; ARC
 __weak UIViewController * weakSelf = self;
 __strong typeof(self)strongSelf = weakSelf; ARC
 ```
+
+### __block
 
 * __weak 是ARC下使用
 * __block 在ARC和MRC下都可以使用
@@ -531,6 +543,11 @@ __strong typeof(self)strongSelf = weakSelf; ARC
 * __block修饰对象会增加引用
 * __weak修饰对象不会增加引用
 
+#### _Block_object_assign函数调用时机及作用
+
+当block进行copy操作的时候就会自动调用`__main_block_desc_0`内部的`__main_block_copy_0`函数，`__main_block_copy_0`函数内部会调用`_Block_object_assign`函数。
+
+`_Block_object_assign`函数会自动根据`__main_block_impl_0`结构体内部的`person`是什么类型的指针，对`person`对象产生强引用或者弱引用。可以理解为`_Block_object_assign`函数内部会对`person`进行引用计数器的操作，如果`__main_block_impl_0`结构体内`person`指针是`__strong`类型，则为强引用，引用计数+1，如果`__main_block_impl_0`结构体内`person`指针是`__weak`类型，则为弱引用，引用计数不变。
 
 ### 循环引用
 
@@ -612,6 +629,7 @@ void(*block)(int ,int) = ((void (*)(int, int))&__main_block_impl_0((void *)__mai
 上述定义代码中，可以发现，block定义中调用了__main_block_impl_0函数，并且将__main_block_impl_0函数的地址赋值给了block。那么我们来看一下__main_block_impl_0函数内部结构。
 
 #### __main_block_imp_0结构体
+
 ![__main_block_imp_0结构体](http://oc98nass3.bkt.clouddn.com/15341517504423.jpg)
 
 __main_block_imp_0结构体内有一个同名构造函数__main_block_imp_0，构造函数中对一些变量进行了赋值最终会返回一个结构体。
@@ -625,6 +643,7 @@ __main_block_impl_0结构体内可以发现__main_block_impl_0构造函数中传
 ![](http://oc98nass3.bkt.clouddn.com/15341520265815.jpg)
 
 在__main_block_func_0函数中首先取出block中age的值，紧接着可以看到两个熟悉的NSLog，可以发现这两段代码恰恰是我们在block块中写下的代码。
+
 **__main_block_func_0函数中其实存储着我们block中写下的代码**。而__main_block_impl_0函数中传入的是(void *)__main_block_func_0，也就说将我们写在block块中的代码封装成__main_block_func_0函数，并将__main_block_func_0函数的地址传入了__main_block_impl_0的构造函数中保存在结构体内。
 
 ### 局部变量
@@ -681,10 +700,9 @@ void(^block)(int ,int) = ^(int a, int b){
 ![](http://oc98nass3.bkt.clouddn.com/15341565978735.jpg)
 
 
-
 ### 优劣简介
 
-####    block优势:
+####  block优势:
 
     a.最⼤大限度地使⽤用上下⽂文变量和环境,便于参数灵活传递。
 
@@ -694,7 +712,7 @@ void(^block)(int ,int) = ^(int a, int b){
 
 
 
-####     block的劣势:
+####  block的劣势:
 
     a.容易造成内存循环引⽤；
 
