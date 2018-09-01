@@ -18,12 +18,16 @@
 
 [Runtime的魔法世界](https://github.com/FrizzleFur/DailyLearning/wiki/Runtime%E7%9A%84%E9%AD%94%E6%B3%95%E4%B8%96%E7%95%8C)
 
+[事件分发传递和响应链](https://github.com/FrizzleFur/DailyLearning/wiki/%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E4%BC%A0%E9%80%92%E5%92%8C%E5%93%8D%E5%BA%94%E9%93%BE)
 
 ### UIKit
 
 [UI视图](https://github.com/FrizzleFur/DailyLearning/wiki/UI%E8%A7%86%E5%9B%BE)
 
-[事件分发传递和响应链](https://github.com/FrizzleFur/DailyLearning/wiki/%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91%E4%BC%A0%E9%80%92%E5%92%8C%E5%93%8D%E5%BA%94%E9%93%BE)
+
+## HTTP网络
+
+[HTTP请求](https://github.com/FrizzleFur/DailyLearning/wiki/HTTP)
 
 ## Continue Integration
 
