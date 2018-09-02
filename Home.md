@@ -14,6 +14,10 @@
 
 [Block原理](https://github.com/FrizzleFur/DailyLearning/wiki/Block%E5%8E%9F%E7%90%86)
 
+### 多线程
+
+[多线程](https://github.com/FrizzleFur/DailyLearning/wiki/%E5%A4%9A%E7%BA%BF%E7%A8%8B)
+
 ### Runtime
 
 [Runtime的魔法世界](https://github.com/FrizzleFur/DailyLearning/wiki/Runtime%E7%9A%84%E9%AD%94%E6%B3%95%E4%B8%96%E7%95%8C)
