@@ -58,7 +58,7 @@ HTTP/1.1 定义的请求方法有8种：GET、POST、PUT、DELETE、PATCH、HEAD
 
 ### HTTP请求体
 
-* 客户端发给服务器的具体数据，比如文件数据(POST请求才会有)
+* 客户端发给服务器的具体数据（请求参数），比如文件数据(POST请求才会有)
 * 注意，仅有POST、PUT以及PATCH这三个动词时会包含请求体，而GET、HEAD、DELETE、CONNECT、TRACE、OPTIONS这几个动词时不包含请求体。
 
 ### Cookie 相关 Header
