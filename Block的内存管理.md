@@ -189,6 +189,15 @@ __main_block_impl_0(void *fp, struct __main_block_desc_0 *desc, int flags=0) {
 
 ## Block截获自动变量
 
+```objc
+__main_block_impl_0(void *fp, struct __main_block_desc_0 *desc, int *_static_k, int _val, int flags=0) : static_k(_static_k), val(_val)
+```
+
+* 这个构造函数中，自动变量和静态变量被捕获为成员变量追加到了构造函数中。
+* __main_block_impl_0结构体就是这样把自动变量捕获进来的。也就是说，在执行Block语法的时候，Block语法表达式所使用的自动变量的值是被保存进了Block的结构体实例中，也就是Block自身中。
+* Block捕获外部变量仅仅只捕获Block闭包里面会用到的值，其他用不到的值，它并不会去捕获。
+* 我们可以发现，系统自动给我们加上的注释，bound by copy，自动变量val虽然被捕获进来了，但是是用 __cself->val来访问的。Block仅仅捕获了val的值，并没有捕获val的内存地址。所以在__main_block_func_0这个函数中即使我们重写这个自动变量val的值，依旧没法去改变Block外面自动变量val的值。
+* 自动变量是以值传递方式传递到Block的构造函数里面去的。Block只捕获Block中会用到的变量。由于只捕获了自动变量的值，并非内存地址，所以Block内部不能改变自动变量的值。Block捕获的外部变量可以改变值的是静态变量，静态全局变量，全局变量。
 
 > **Blocks中Block表达式截获所使用的自动变量的值，即保存该自动变量的瞬间值**。因为Block表达式保存了自动变量的值，所以在执行Block语法后，即使改写Block中使用的自动变量的值也不会影响Block执行时的自动变量的值。
 > 在 ARC 开启的情况下，将只会有 NSConcreteGlobalBlock 和 NSConcreteMallocBlock 类型的 block。
@@ -410,6 +419,7 @@ id foo(){
 ## Block内修改外部变量
 
 在block内如何修改block外部变量引发的思考
+
 上文已经说过：Block不允许修改外部变量的值，这里所说的外部变量的值，指的是栈中指针的内存地址。栈区是红灯区，堆区才是绿灯区。
 
 我们都知道：Block不允许修改外部变量的值，这里所说的外部变量的值，指的是**栈中指针的内存地址**。`__block` 所起到的作用就是只要观察到该变量被 block 所持有，就将“外部变量”在栈中的内存地址放到了堆中。进而在block内部也可以修改外部变量的值。
@@ -548,6 +558,7 @@ __strong typeof(self)strongSelf = weakSelf; ARC
 * __block修饰对象会增加引用(ARC)
 * __weak修饰对象不会增加引用
 * MRC下__block不会增加引用计数，但ARC会，ARC下必须用__weak指明不增加引用计数
+![](http://oc98nass3.bkt.clouddn.com/15359389595221.jpg)
 
 #### _Block_object_assign函数调用时机及作用
 
@@ -759,3 +770,4 @@ _block();
 6. [《Objective-C 高级编程》干货三部曲（二）：Blocks篇](http://www.jianshu.com/p/f3ee592e57f5)
 7. [Objective-C之Blocks（三） - 简书](https://www.jianshu.com/p/df9e08646094)
 8. [iOS Block原理探究以及循环引用的问题 - 简书](https://www.jianshu.com/p/9ff40ea1cee5?utm_campaign=maleskine&utm_content=note&utm_medium=seo_notes&utm_source=recommendation#3.1%E5%AD%98%E5%82%A8%E5%9F%9F)
+9. [深入研究Block捕获外部变量和__block实现原理 - 简书](https://www.jianshu.com/p/ee9756f3d5f6)
