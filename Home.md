@@ -12,7 +12,7 @@
 
 ### Block
 
-[Block原理](https://github.com/FrizzleFur/DailyLearning/wiki/Block%E5%8E%9F%E7%90%86)
+[Block的内存管理](https://github.com/FrizzleFur/DailyLearning/wiki/Block%E7%9A%84%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86)
 
 ### 多线程
 
