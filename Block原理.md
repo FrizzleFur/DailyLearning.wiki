@@ -1,4 +1,4 @@
-# Block原理
+# Block的内存管理
 
 block本质上也是一个oc对象，他内部也有一个isa指针。block是封装了函数调用以及函数调用环境的OC对象。
 
@@ -242,10 +242,10 @@ int main(int argc, const char * argv[]) {
 
 ### _NSConcreteGlobalBlock
 
-是设置在程序的全局数据区域（.data区）中的Block对象。在全局声明实现的block 或者 没有用到自动变量的block为_NSConcreteGlobalBlock，生命周期从创建到应用程序结束。
+是设置在程序的全局数据区域（.data区）中的Block对象。**在全局声明实现的block或者没有用到自动变量的block为_NSConcreteGlobalBlock**，生命周期从创建到应用程序结束。
 
 * 定义在函数外面的block是global的，
-* block在函数内部，但是没有捕获任何自动变量，那么它也是全局的。
+* block在函数内部，**但是没有捕获任何自动变量**，那么它也是全局的。
 
 比如下面这样的代码：
 
@@ -321,11 +321,9 @@ void exampleB() {
 }
 ```
 
-_NSConcreteMallocBlock类型的block有闭包行为，并且该block需要被多次执行。当需要多次执行时，就会把该block从栈中复制到堆中，供以多次执行。
+* _NSConcreteMallocBlock类型的block有闭包行为，并且该block需要被多次执行。**当需要多次执行时，就会把该block从栈中复制到堆中，供以多次执行**。
 
-Block作为返回值，超出了变量作用域，Block被拷贝至堆，那么Block也将配置为_NSConcreteMallocBlock
-
-
+* **Block作为返回值，超出了变量作用域，Block被拷贝至堆，那么Block也将配置为_NSConcreteMallocBlock**
 
 *   在函数栈上创建但没有截获自动变量
 
@@ -358,7 +356,7 @@ Block作为返回值，超出了变量作用域，Block被拷贝至堆，那么B
 
     ```
 
-    然而，从clang编译结果来看，这两个block的isa的指针值都是_NSConcreteStackBlock。
+然而，从clang编译结果来看，这两个block的isa的指针值都是_NSConcreteStackBlock。
 Block作为返回值时，编译器会自动将变量拷贝至堆，有时候编译器无法判断，需要手动调用copy方法，将Block拷贝至堆
 
 ```
