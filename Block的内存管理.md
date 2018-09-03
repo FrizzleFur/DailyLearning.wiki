@@ -285,10 +285,16 @@ NSConcreteGlobalBlock类型的Block要么是空的Block，要么是不访问任�
 
 ### _NSConcreteStackBlock
 
-* _NSConcreteStackBlock: 当引入了外部变量时，这种Block就是栈block了，NSConcreteStackBlock内部会有一个结构体__main_block_impl_0，这个结构体会保存外部变量，使其体积变大。而这就导致了NSConcreteStackBlock并不像宏一样，而是一个动态的对象。而它由于没有被持有，所以在它的内部，它也不会持有其外部引用的对象。（注意，栈Block是不会持有外部变量的）
-在非 ARC 下，LLVM 编译下没有访问局部变量的 Block 应该是 NSConcreteGlobalBlock 类型的，访问了局部变量的 Block 是 NSConcreteStackBlock 类型的。
-
-例子：
+* _NSConcreteStackBlock: 当引入了外部变量时，这种Block就是栈block了
+    - NSConcreteStackBlock内部会有一个结构体__main_block_impl_0，这个结构体会保存外部变量，使其体积变大。而这就导致了NSConcreteStackBlock并不像宏一样，而是一个动态的对象。而它由于没有被持有，所以在它的内部，它也不会持有其外部引用的对象。（注意，栈Block是不会持有外部变量的）
+* 只要block没有引用外部局部变量，block放在全局区。
+* 在ARC下
+    - 只要Block引用外部局部变量, block放在堆里面（因为ARC的局部变量都是强指针，都放在堆里面）
+* 在MRC下
+    - 只要Block引用外部局部变量, block放在栈里面。
+    - block只能使用copy,不能使用retain,因为如果使用retain修饰，block内存分配在栈里面，超出作用域后就会被回收，造成野指针。
+ 
+ 例子：
 ```objc
 int a;
 void(^p)() = ^(){ 
@@ -296,7 +302,9 @@ void(^p)() = ^(){
 }    
 ```
   
-_NSConcreteStackBlock类型的block有闭包行为，也就是有访问外部变量，并且该block只且只有有一次执行，因为栈中的空间是可重复使用的，所以当栈中的block执行一次之后就被清除出栈了，所以无法多次使用。
+* _NSConcreteStackBlock类型的block有闭包行为，也就是有访问外部变量，并且该block只且只有有一次执行，因为栈中的空间是可重复使用的，所以当栈中的block执行一次之后就被清除出栈了，所以无法多次使用。
+
+* NSStackBlock在函数返回后，Block内存将被回收。即使retain也没用。容易犯的错误是[[mutableArray addObject:stackBlock]，在函数出栈后，从mutableAarry中取到的stackBlock已经被回收，变成了野指针。正确的做法是先将stackBlock copy到堆上，然后加入数组：
 
 ### _NSConcreteMallocBlock
 
@@ -385,7 +393,6 @@ id foo(){
            [^{printf("blk:%d", i);} copy],//手动copy block到堆
             nil];
 }
-
 ```
 
 ### block的自动拷贝和手动拷贝
@@ -538,8 +545,9 @@ __strong typeof(self)strongSelf = weakSelf; ARC
 
 * __block修饰的对象可以再block里面重新被赋值__weak不可以。
 
-* __block修饰对象会增加引用
+* __block修饰对象会增加引用(ARC)
 * __weak修饰对象不会增加引用
+* MRC下__block不会增加引用计数，但ARC会，ARC下必须用__weak指明不增加引用计数
 
 #### _Block_object_assign函数调用时机及作用
 
@@ -717,6 +725,19 @@ void(^block)(int ,int) = ^(int a, int b){
     b.如果是跨越栈帧的调⽤用，需要有copy操作(栈->堆)；
 
     c.__block带来的野指针问题。
+    
+## 循环利用
+
+block造成循环利用: Block会对里面所有强指针变量都强引用一次
+
+```objc
+__weak typeof(self) weakSelf = self;
+_block = ^{
+     NSLog (@"weakSelf = %@" ,weakSelf);
+};
+
+_block();
+```
 
 
 ## 总结
