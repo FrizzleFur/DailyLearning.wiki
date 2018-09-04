@@ -212,9 +212,9 @@ struct objc_method_description {
 消息直到运行时才绑定到方法的实现上。编译器会将消息表达式`[receiver message]`转化为一个消息函数，即`objc_msgSend(receiver, selector)`。	
 ![](http://oc98nass3.bkt.clouddn.com/2017-08-15-15027671461420.png)
 
-##### 	objc_msgSend
+##### objc_msgSend
 
-Objective-C 方法的调用，会转换成消息发送的代码，如 id objc_msgSend(id self, SEL op, ...);
+Objective-C 方法的调用，会转换成消息发送的代码，如 `id objc_msgSend(id self, SEL op, ...)`;`...`表示可变参数，方法的参数可能会有多个。
 
 ```objc
 MyClass *myObject = [[MyClass alloc] initWithString:@"someString"];
@@ -394,12 +394,12 @@ NSString *invokeName= method_invoke(father,method,@"Zhao");
 NSLog(@"%@",invokeName);
 ```
 
+
 ### `Runtime`应用举例
 
 > 设置按钮的快速点击的时间间隔
 
 建一个`UIControl`的分类，使用属性关联添加属性，并且交换`sendAction:to:forEvent:`的方法实现，
-
 
 ```objc
 //
@@ -492,7 +492,6 @@ for (int i=0; i<4; i++) {
 ![](http://oc98nass3.bkt.clouddn.com/15360563486710.jpg)
 
 由此可知objc_getClass方法只是单纯地返回了Class，而非isa指针指向的Class
-
 
 ## Runtime的使用
 
@@ -636,3 +635,5 @@ struct objc_class {
 4. [iOS - Runtime 方法与消息 - 简书](https://www.jianshu.com/p/2bf7fedb86b6)
 5. [深入理解Objective-C：方法缓存](https://tech.meituan.com/DiveIntoMethodCache.html)
 6. [Objective-C 消息发送与转发机制原理](http://yulingtianxia.com/blog/2016/06/15/Objective-C-Message-Sending-and-Forwarding/)
+7. [RuntimePDF](https://github.com/DeveloperErenLiu/RuntimePDF)
+8. [object_getClass与objc_getClass的不同 - 掘金](https://juejin.im/post/5afaaf5df265da0ba567b2b2)
