@@ -212,7 +212,7 @@ struct objc_method_description {
 消息直到运行时才绑定到方法的实现上。编译器会将消息表达式`[receiver message]`转化为一个消息函数，即`objc_msgSend(receiver, selector)`。	
 ![](http://oc98nass3.bkt.clouddn.com/2017-08-15-15027671461420.png)
 
-##### objc_msgSend
+#### objc_msgSend
 
 Objective-C 方法的调用，会转换成消息发送的代码，如 `id objc_msgSend(id self, SEL op, ...)`;`...`表示可变参数，方法的参数可能会有多个。
 
@@ -233,7 +233,7 @@ MyClass *myObject2 = objc_msgSend(myObject1, initSelector, @"someString");
 
 `objc_msgSend`做了如下事情：
 
-1. 检测这个 `selector` 是不是要忽略的，或者是不是 nil 对象，是则忽略。
+1. （把方法名注册成方法编号）检测这个 `selector` 是不是要忽略的，或者是不是 nil 对象，是则忽略。
 2. 如果满足查找条件，通过对象的`isa`指针获取类的结构体。开始查找这个类的 `IMP`，先从 `cache` 里面找，完了找得到就跳到对应的函数去执行。
 3. 如果 `cache` 找不到就在类的方法分发表`objc_method_list`中查找
 3. 如果没有找到`selector`，则通过`objc_msgSend`结构体中指向父类的指针找到父类，并在父类的方法表里查找方法的`selector`。
@@ -248,7 +248,7 @@ MyClass *myObject2 = objc_msgSend(myObject1, initSelector, @"someString");
 
 在消息转发机制执行前，`Runtime` 系统会再给我们一次偷梁换柱的机会，即通过重载`- (id)forwardingTargetForSelector:(SEL)aSelector`方法替换消息的接受者为其他对象
 
-#### 	消息转发机制
+#### 消息转发机制
 
 以 `[receiver message]`的方式调用方法，如果`receiver`无法响应`message`，编译器会报错。但如果是以`performSelector`来调用，则需要等到运行时才能确定`object`是否能接收`message`消息。如果不能，则程序崩溃。
 当我们不能确定一个对象是否能接收某个消息时，会先调用`respondsToSelector:`来判断一下
@@ -261,6 +261,7 @@ MyClass *myObject2 = objc_msgSend(myObject1, initSelector, @"someString");
 这样就可以采取一些措施，让程序执行特定的逻辑，从而避免崩溃。措施分为三个步骤。
 
 ##### 1. 动态方法解析
+
 对象接收到未知的消息时，首先会调用所属类的类方法`+resolveInstanceMethod:(实例方法)`或 者`+resolveClassMethod:(类方法)`。
 在这个方法中，我们有机会为该未知消息新增一个”处理方法”。使用该“处理方法”的前提是已经实现，只需要在运行时通过class_addMethod函数，动态的添加到类里面就可以了。代码如下。
 	
@@ -269,12 +270,11 @@ class_addMethod
 ```
 
 ##### 2. 备用接收者
-如果在上一步无法处理消息，则Runtime会继续调下面的方法。
 
-`forwardingTargetForSelector`
-如果这个方法返回一个对象，则这个对象会作为消息的新接收者。注意这个对象不能是self自身，否则就是出现无限循环。如果没有指定对象来处理aSelector，则应该 return [super forwardingTargetForSelector:aSelector]。
+如果在上一步无法处理消息，则Runtime会继续调`forwardingTargetForSelector`方法。
+
+如果这个方法返回一个对象，则这个对象会作为消息的新接收者。注意这个对象不能是self自身，否则就是出现无限循环。如果没有指定对象来处理aSelector，则应该 `return [super forwardingTargetForSelector:aSelector]`。
 但是我们只将消息转发到另一个能处理该消息的对象上，无法对消息进行处理，例如操作消息的参数和返回值。
-	
 
 ##### 3. 完整消息转发
 
@@ -332,7 +332,6 @@ objc_msgSend(receiver, selector, arg1, arg2, ...)
     - 转发这个selector，否则
 * 报错，抛出异常
 
-
 当一个方法在比较“上层”的类中，用比较“下层”（继承关系上的上下层）对象去调用的时候，如果没有缓存，那么整个查找链是相当长的。就算方法是在这个类里面，当方法比较多的时候，每次都查找也是费事费力的一件事情。
 考虑下面的一个调用过程：
 
@@ -375,6 +374,7 @@ typedef struct {
 3)、imp，方法实现
 
 ## Runtime实战
+
 > 我们知道App在项目开发过程中。由于不断迭代的业务逻辑和增加的模块，由于网络性能或者代码质量的或者项目Bug等问题，会出现App报出异常，出现崩溃的问题，如果次数多了会非常影响用户体验，在关键的模块，比如支付，登录等等，需要写很多校验就是防止出现异常。那么如何使用一种有效的手段来减少异常呢？
 
 其实`Runtime`就可以做到这点，在OC中，方法的调用在运行时会被编译成一个消息，在这个消息中不断去顺着isa指针在类或父类的元类的方法列表methodLists中寻找接受者，如果没有找到方法，就会开启消息转发机制。直接调用`[reciever methodName]`
