@@ -393,6 +393,7 @@ Method method= class_getInstanceMethod([father class], @selector(getNameWithfami
 NSString *invokeName= method_invoke(father,method,@"Zhao");
 NSLog(@"%@",invokeName);
 ```
+
 ### `Runtime`应用举例
 
 > 设置按钮的快速点击的时间间隔
@@ -446,6 +447,52 @@ static char acceptEventTimeKey;
 
 @end
 ```
+
+### objc_getClass & object_getClass
+
+isa指针的实现是相当于调用方法：`object_getClass(id)`
+`[object class]`的实现相当于调用方法：`objc_getClass(const char * _Nonnull name)
+`
+objc_getClass参数是类名的字符串，返回的就是这个类的类对象；object_getClass参数是id类型，它返回的是这个id的isa指针所指向的Class，如果传参是Class，则返回该Class的metaClass。
+
+这两个方法的区别可以通过下面两个例子来展示：
+
+```objc
+Son *sonObject = [Son new];
+Class currentClass = [sonObject class];
+const char *className = object_getClassName(currentClass);
+/*
+sonObject->(class)Son->(isa)MetaClassOfSon->(isa)MetaClassOfNSObject->(isa)MetaClassOfNSObject
+*/
+for (int i=0; i<4; i++) {
+    NSLog(@"class:%p-----className:%s-------superClass: %@\n",currentClass,className,[currentClass superclass]);
+    currentClass = object_getClass(currentClass);
+    className = object_getClassName(currentClass);
+}
+```
+
+打印结果：
+![](http://oc98nass3.bkt.clouddn.com/15360562621048.jpg)
+
+从中可以看到最后两次打印的currentClass地址相同，说明最后MetaClassOfNSObject的isa指针最终指向了本身。
+
+```objc
+Son *sonObject = [Son new];
+Class currentClass = [sonObject class];
+const char *className = object_getClassName(currentClass);
+
+for (int i=0; i<4; i++) {
+    NSLog(@"class:%p-----className:%s-------superClass:%@\n",currentClass,className,[currentClass superclass]);
+    currentClass = objc_getClass([NSStringFromClass(currentClass) UTF8String]);
+    className = object_getClassName(currentClass);
+}
+```
+
+打印结果：
+![](http://oc98nass3.bkt.clouddn.com/15360563486710.jpg)
+
+由此可知objc_getClass方法只是单纯地返回了Class，而非isa指针指向的Class
+
 
 ## Runtime的使用
 
