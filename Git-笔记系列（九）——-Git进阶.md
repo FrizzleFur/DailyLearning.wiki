@@ -1,3 +1,10 @@
+---
+title: Git 笔记系列（九）—— Git进阶
+date: 2018-06-26 00:19:10
+tags: 
+    - Git
+---
+
 时间 | 更新备注
 --- | ---
 2018-06-26 |  新建文章
@@ -14,11 +21,23 @@
 * [Git 笔记系列（八）—— Git常用命令-Stash等](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E5%85%AB%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Stash.html)
 * [**Git 笔记系列（九）—— Git进阶**](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B9%9D%EF%BC%89%E2%80%94%E2%80%94%20Git%E8%BF%9B%E9%98%B6.html)
 
-# 怎样（以及为什么要）保持你的 Git 提交记录的整洁
+## 多个git账号
+
+如果本地有多个Git账号，添加`ssh`秘钥后，就会在`~/.ssh/`文件夹中生成多个对应的ssh秘钥。
+![](http://oc98nass3.bkt.clouddn.com/15364877367764.jpg)
+
+然而可能在你提交的时候，你当前ssh对应的git账号并非你所需要提交的目标账号，可以通过以下步骤制定目标Git账号：
+
+* 用： `ssh -T git@github.com`命令，检查当前配置的SSH对应的git账号；
+* 用`$ ssh-add -K ~/.ssh/id_rsa` (id_rsa对应目标账户的私钥)命令，制定目标Git账号。
+
+# 保持你的 Git 提交记录的整洁
 
 ## Git 提交记录很容易变得混乱不堪，现在教你怎么保持整洁！
 
 提交功能是 Git 仓库的关键部分之一，不仅如此，**提交信息**也是仓库的生命日志。项目或者仓库在随着时间的推移不断演变（新功能不断加入，Bug 被不断修复，体系架构也被重构），提交信息成为了人们查看仓库所发生的变化或者怎么发生变化的地方。因此使用简短精确的提交信息反映出内部的变化是非常重要的。
+
+<!-- more -->
 
 ## 为什么有意义的提交记录非常重要？
 
@@ -281,4 +300,3 @@ pick aa0a35a867e 为导航添加样式
 
 1. [Git 官方文档](https://link.juejin.im/?target=https%3A%2F%2Fgit-scm.com%2Fbook%2Fen%2Fv2%2FGit-Tools-Rewriting-History)
 2. [How (and why!) to keep your Git commit history clean](https://link.juejin.im/?target=https%3A%2F%2Fabout.gitlab.com%2F2018%2F06%2F07%2Fkeeping-git-commit-history-clean%2F)
-
