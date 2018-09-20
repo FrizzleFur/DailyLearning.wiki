@@ -290,6 +290,13 @@ pick aa0a35a867e 为导航添加样式
 虽然我们已经介绍了使用 Git 进行日常工作流程中出现的大多数常见和基本情况，但重写 Git 提交历史是一个巨大的话题，如果你已经熟悉上述建议，您可以在 [Git 官方文档](https://link.juejin.im/?target=https%3A%2F%2Fgit-scm.com%2Fbook%2Fen%2Fv2%2FGit-Tools-Rewriting-History)。快乐的 git'ing！
 
 
+## SSH KEY
+
+生产ssh key
+```
+ssh-keygen
+```
+
 ## 参考
 
 1. [Git 官方文档](https://link.juejin.im/?target=https%3A%2F%2Fgit-scm.com%2Fbook%2Fen%2Fv2%2FGit-Tools-Rewriting-History)
