@@ -55,8 +55,6 @@ $ sudo chown `whoami` /Library/LaunchDaemons/homebrew.mxcl.jenkins.plist
 安装完成后我们重启下jenkins，重新加载下插件。可以滑到最底下勾选重启，或者也可以在地址栏输入[http://localhost:8080/restart](http://localhost:8080/restart)
 重启之后应该要输入用户名和密码，把刚刚注册的用户名密码输入进去。还有一个重要的步骤，我们先给Jenkins用户管理员的权限，避免后续的访问问题。系统偏好设置->用户与群组->点开锁，然后在Jenkins用户下勾选“允许用户管理这台电脑”。到这步最好给Jenkins用户设置一个密码，便于后期检查是否Jenkins配置错误或者是检查代码错误。
 
-作者：黄卷青灯空离别链接：http://www.jianshu.com/p/ccc97e7ecf15來源：简书著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。
-
 ##### 三、创建一个item
 
 ![创建Item.png](http://upload-images.jianshu.io/upload_images/225323-4f863c70cd69df8c.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
@@ -232,12 +230,24 @@ git svn clone svn://xxxxxxx/xxxxxx/xxxxx/trunk/xxxxxx
 
 ##### 九、卸载Jenkins
 
-[osx - How to uninstall Jenkins? - Stack Overflow](https://stackoverflow.com/questions/11608996/how-to-uninstall-jenkins)
-
+在终端中执行：
 ```
 '/Library/Application Support/Jenkins/Uninstall.command'
 ```
 
+如果老版本命令无效
+```
+sudo launchctl unload /Library/LaunchDaemons/org.jenkins-ci.plist
+sudo rm /Library/LaunchDaemons/org.jenkins-ci.plist
+sudo rm -rf /Applications/Jenkins "/Library/Application Support/Jenkins" /Library/Documentation/Jenkins
+
+```
+
+
+如果需要删除已经编译的任务：
+```
+sudo rm -rf /Users/Shared/Jenkins
+```
 
 #### 注意
 
