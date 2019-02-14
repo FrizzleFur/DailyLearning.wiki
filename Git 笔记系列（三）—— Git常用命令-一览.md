@@ -1,3 +1,10 @@
+---
+title: Git 笔记系列（三）—— Git常用命令-一览
+date: 2018-02-28 20:20:10
+tags: 
+    - Git
+---
+
 时间 | 更新备注
 --- | ---
 2018-02-28 |  新建文章
@@ -15,19 +22,21 @@
 * [Git 笔记系列（八）—— Git常用命令-Stash等](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E5%85%AB%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Stash.html)
 * [Git 笔记系列（九）—— Git进阶](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B9%9D%EF%BC%89%E2%80%94%E2%80%94%20Git%E8%BF%9B%E9%98%B6.html)
 
-## Git 命令图解
-
-![](http://oc98nass3.bkt.clouddn.com/15282773825752.jpg)
-
 ### 命令
 
-![](http://oc98nass3.bkt.clouddn.com/15198227186003.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15198227186003.jpg)
 
 * workspace: 本地的工作目录。（记作A）
 * index：缓存区域，临时保存本地改动。（记作B）
 * local repository: 本地仓库，只想最后一次提交HEAD。（记作C）
 * remote repository：远程仓库。（记作D）
 以下所有的命令的功能说明，都采用上述的标记的A、B、C、D的方式来阐述。
+
+<!-- more -->
+
+## Git 命令图解
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15282773825752.jpg)
 
 
 #### 初始化
@@ -89,7 +98,7 @@ git add <filename> //修改完冲突，需要add以标记合并成功
 #### git reset
 
 详细见[Git 笔记系列（五）—— Git常用命令-Reset]()
-![](http://oc98nass3.bkt.clouddn.com/14936268028934.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/14936268028934.png)
 
 重置命令（`git reset`）是`Git`最常用的命令之一，也是最危险，最容易误用的命令。来看看`git reset`命令的用法。
 
@@ -327,9 +336,9 @@ git log --author=“authorName”
 
 通过使用不同的参数调用`git diff`命令，可以对工作区、暂存区、`HEAD`中的内容两两比较。下面的这个图，展示了不同的git diff命令的作用范围。
 
-![](http://oc98nass3.bkt.clouddn.com/14936265400329.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/14936265400329.png)
 
-![](http://oc98nass3.bkt.clouddn.com/15187660224172.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15187660224172.jpg)
 diff: 分支点之间的变化
 分支点的继承
 当add了change后, `git diff`是不会显示已经add后的change的，可以制定stage的diff
@@ -445,12 +454,12 @@ git add -i //交互式添加文件到暂存区
 
 看了前面那么多命令，是不是有点多了？ㄟ( ▔, ▔ )ㄏ平时开发用的到那么多命令吗？Don`t worry，常用的命令只需看下面几张图即可：
 
-![Git Cheat Sheet](http://oc98nass3.bkt.clouddn.com/2017-07-12-14998489359095.jpg)
+![Git Cheat Sheet](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/2017-07-12-14998489359095.jpg)
 
 #### Git Cheet Sheet Part2
 
-![](http://oc98nass3.bkt.clouddn.com/15195348554810.png)
-![](http://oc98nass3.bkt.clouddn.com/15195348678675.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15195348554810.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15195348678675.jpg)
 
 
 ## 参考

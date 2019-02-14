@@ -1,7 +1,20 @@
+---
+title: Git 笔记系列（二）—— Git工作流程
+date: 2018-02-28 20:20:01
+tags: 
+    - Git
+---
+ 
 时间 | 更新备注
 --- | ---
 2018-02-28 |  新建文章
 2018-06-07 |  添加白话Git内容
+
+## 引言
+
+> 上一篇简单介绍了`Git`后，这篇来看看使用`Git`的工作流程吧。
+
+<!-- more -->
 
 ## 目录
 
@@ -15,9 +28,6 @@
 * [Git 笔记系列（八）—— Git常用命令-Stash等](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E5%85%AB%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Stash.html)
 * [Git 笔记系列（九）—— Git进阶](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B9%9D%EF%BC%89%E2%80%94%E2%80%94%20Git%E8%BF%9B%E9%98%B6.html)
 
-## 引言
-
-> 上一篇简单介绍了`Git`后，这篇来看看使用`Git`的工作流程吧。
 
 ## ① 创建版本库
 
@@ -25,9 +35,10 @@
 
 注意初始化后，还没有生成提交节点，所以HEAD指针指向还未形成的master分支。
 
-![Snip20180612_1](http://oc98nass3.bkt.clouddn.com/Snip20180612_1.png)
+![Snip20180612_1](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/Snip20180612_1.png)
 
 此时只有工作目录中有内容。
+
 
 第二步，用命令`git add`告诉`Git`，把文件添加到仓库，进行变化跟踪：
 
@@ -35,7 +46,7 @@
 $ git add readme.txt
 ```
 
-![](http://oc98nass3.bkt.clouddn.com/15287992347144.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15287992347144.jpg)
 
 
 第三步，接着运行git commit，它首先会移除索引中的内容并将它保存为一个永久的快照，然后创建一个指向该快照 的提交对象，最后更新 master 来指向本次提交。
@@ -45,7 +56,7 @@ $ git add readme.txt
 ```console
 git commit -m "xxx" 
 ```
-![](http://oc98nass3.bkt.clouddn.com/15287992973848.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15287992973848.jpg)
 
 
 ## ② 添加远程库
@@ -100,7 +111,7 @@ working copy代表你正在工作的那个文件集
 
 在下图中，可以看到部分`Git`命令是如何影响工作区和暂存区（`stage`，亦称`index`）的。
 
-![](http://oc98nass3.bkt.clouddn.com/14936261372760.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/14936261372760.png)
 
 图中左侧为工作区，右侧为版本库。在版本库中标记为`index`的区域是暂存区（`stage`，亦称`index`），标记为`master`的是`master`分支所代表的目录树。
 
@@ -188,7 +199,7 @@ git删除文件情况 | 恢复命令
 
 ### 文件操作图示
 
-![](http://oc98nass3.bkt.clouddn.com/15287553681222.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15287553681222.jpg)
 
 ### 版本回退
 
@@ -214,52 +225,52 @@ $ git diff HEAD -- readme.txt
 
 隔壁产品小妹十分好奇，问你：『你们都在说的变基、Merge 都是做什么的？』你想了想，这么解释给她听：Merge 合并与冲突『你和你的男朋友生活非常幸福』你说：『两个人一起为共同生活而努力，我们来假设家庭生活是你们两个人的主线，每天工作、休息、吃爱吃的食物，做爱做的事情，像这样』
 
-![](http://oc98nass3.bkt.clouddn.com/15294432243179.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15294432243179.jpg)
 
 ### 白话分支
 
 『而分支就是偶尔他和朋友看个球，你和闺蜜逛个街。主线之外，你们还有各自的支线任务。但是完成支线任务之后，你们两个还是可以去一起看个电影啊，像这样支线任务完成回到了主线任务，并且可能你去逛了街穿了美美的衣服，有了一次很棒的约会，支线任务也是为主线添砖加瓦的。』
 
-![](http://oc98nass3.bkt.clouddn.com/15294432488421.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15294432488421.jpg)
 
 #### 白话冲突
 
 『那你们平常说的冲突呢？』『冲突是这样的。比如今天他下班去踢球，说好今晚约会，结果他一身臭汗的回来。你会不会不开心？』『生气啊，他都记不得今晚有约会。』『恩，这个时候冲突就产生了，冲突产生的时候，他的支线任务就很难合并到主线任务中。在我们使用 WebIDE 的时候，合并的时候会提示你「发现冲突」，并且弹出冲突列表，再进行逐行处理，协调主线任务和支线任务。比如他早点回来洗澡，你花点时间补妆。』『啊啊啊，这挺好，省的男朋友老问我为什么生气。笨死了。』『然后我们再来说说储藏。』Stash 储藏『储藏的话，是不是说工作做到一半，要存着接着做？』『某种程度上说是的，你做到一半要有其他事情的时候，就需要把这件事情存起来。比如男朋友要送你一个手工的礼物，像这样可爱的龙猫』
 
-![](http://oc98nass3.bkt.clouddn.com/15294432723196.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15294432723196.jpg)
 
 ### 白话stash
 
 『哇，好萌。』『对的，但是又有了别的工作，可是他做到一半的时候可能是这样的，所以不想让你看到，不能放家里只能放在办公室。就把现在的工作存储下来。并不提交到主线任务。而且可以顺利恢复上次的进度。』
 
-![](http://oc98nass3.bkt.clouddn.com/15294432949476.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15294432949476.jpg)
 
 ### 白话rebase
 
 『这么说就很好理解了，那你快告诉我变基是什么啊。是不是男朋友跟别的男孩子跑了。』『额，怎么会，你男朋友又不是程序员……』Rebase 变基『变基的基其实是基础的意思，简单来说就是把支线任务变成主线任务。』『哎？听起来和 Merge 有点像啊。』『是的，目的上都是把分支任务整合到主线任务上，但是还是有一些区别的，画个图你就了解了，第一张图是 Merge。』
 
-![](http://oc98nass3.bkt.clouddn.com/15294433067266.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15294433067266.jpg)
 
 
 『第二张图是 Rebase，他会对比主线「工作」之后两个支线分支 A「追番」和 B「烧饭」的相似与不同，将不同之处「炉子上要炖汤」提取出来作为 B1，然后把「A＋B1」即「追番（一起）」和「炖汤 ing」放在主线任务里。』
 
-![](http://oc98nass3.bkt.clouddn.com/15294433404602.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15294433404602.jpg)
 
 ### 白话reset
 
 『哦？看起来变基是个好功能呢。』『是的， Merge 的线路更加流畅整洁，特别是支线任务复杂的时候。』Reset 重置『重置就是你和男朋友吵架了，他特别想用的功能……』『就是返回到不生气的状态是吗？』『是的是的。』
 
-![](http://oc98nass3.bkt.clouddn.com/15294433557214.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15294433557214.jpg)
 
 ### 白话Tag
 
 Tag 标签『这就是给任务改名字吗？』『是的，常常会把任务改成更有意义的名字，比如这样。』
 
-![](http://oc98nass3.bkt.clouddn.com/15294433676475.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15294433676475.jpg)
 
 ### Git文件4种状态
 
-![](http://oc98nass3.bkt.clouddn.com/15287119670190.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15287119670190.jpg)
 
 *   **Untracked**: 未跟踪, 此文件在文件夹中, 但并没有加入到git库, 不参与版本控制. 通过`git add`状态变为`Staged`.
 

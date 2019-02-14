@@ -1,7 +1,34 @@
+---
+title: Git 笔记系列（六）—— Git常用命令-Reset
+date: 2018-03-02 10:07:01
+tags: 
+    - Git
+---
+
 时间 | 更新备注
 --- | ---
 2018-03-02 |  新建文章
 2018-06-10 |  添加和revert&checkout的对比
+
+##  引言
+
+在提交层面上，**reset将一个分支的末端指向另一个提交。这可以用来移除当前分支的一些提交**。比如，下面这两条命令让 hotfix 分支向后回退了两个提交。
+
+```
+git checkout hotfix
+git reset HEAD~2
+```
+
+<!-- more -->
+
+hotfix 分支末端的两个提交现在变成了悬挂提交。也就是说，下次 Git 执行垃圾回收的时候，这两个提交会被删除。换句话说，如果你想扔掉这两个提交，你可以这么做。reset 操作如下图所示：
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15286200755557.jpg)
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15286200923384.jpg)
+
+**如果你仔细研究reset命令本身就知道，它本身做的事情就是重置HEAD(当前分支的版本顶端）到另外一个commit**。
+
 
 ## 目录
 
@@ -15,23 +42,6 @@
 * [Git 笔记系列（八）—— Git常用命令-Stash等](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E5%85%AB%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Stash.html)
 * [Git 笔记系列（九）—— Git进阶](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B9%9D%EF%BC%89%E2%80%94%E2%80%94%20Git%E8%BF%9B%E9%98%B6.html)
 
-##  引言
-
-在提交层面上，**reset将一个分支的末端指向另一个提交。这可以用来移除当前分支的一些提交**。比如，下面这两条命令让 hotfix 分支向后回退了两个提交。
-
-```
-git checkout hotfix
-git reset HEAD~2
-
-```
-
-hotfix 分支末端的两个提交现在变成了悬挂提交。也就是说，下次 Git 执行垃圾回收的时候，这两个提交会被删除。换句话说，如果你想扔掉这两个提交，你可以这么做。reset 操作如下图所示：
-
-![](http://oc98nass3.bkt.clouddn.com/15286200755557.jpg)
-
-![](http://oc98nass3.bkt.clouddn.com/15286200923384.jpg)
-
-**如果你仔细研究reset命令本身就知道，它本身做的事情就是重置HEAD(当前分支的版本顶端）到另外一个commit**。
 
 
 ## Reset解惑
@@ -40,7 +50,7 @@ hotfix 分支末端的两个提交现在变成了悬挂提交。也就是说，�
 
 reset 做的第一件事是移动 HEAD 的指向。这与改变 HEAD 自身不同(checkout 所做的); **reset 移动 `HEAD` 指向的分支**。这意味着如果 HEAD 设置为 master 分支(例如，你正在 master 分支上)，运行 `git reset 9e5e64a`将会使master指向9e5e64a。
 
-![](http://oc98nass3.bkt.clouddn.com/15287999622350.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15287999622350.jpg)
 
 ### reset补充
 
@@ -72,7 +82,7 @@ HEAD和`master branch`是在一起的，而你希望将master指向到B，而不
        \
         D (HEAD)
 ```
-![](http://oc98nass3.bkt.clouddn.com/15298237435105.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15298237435105.jpg)
 
 记住`git reset`不会产生commits,它仅仅更新一个branch（branch本身就是一个指向一个commit的指针）指向另外一个commit(Head和branch Tip同时移动保持一致).其他的仅剩对于index和`work tree(working directory)`有什么影响。`git checkout xxxCommit`则只影响HEAD，如果xxxCommit和一个branch tip是一致的话，则HEAD和branch相匹配，如果xxxCommit并不和任何branch tip相一致，则git进入`detached HEAD` 状态。
 
@@ -105,18 +115,18 @@ HEAD和`master branch`是在一起的，而你希望将master指向到B，而不
 reset 做的第一件事是移动 HEAD 的指向。
 --soft参数告诉Git重置HEAD到另外一个commit，但也到此为止。如果你指定--soft参数，Git将停止在那里而什么也不会根本变化。这意味着index,working copy都不会做任何变化，所有的在original HEAD和你重置到的那个commit之间的所有变更集都放在stage(index)区域中。
 
-![](http://oc98nass3.bkt.clouddn.com/15287999622350.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15287999622350.jpg)
 
-![](http://oc98nass3.bkt.clouddn.com/15282812054565.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15282812054565.jpg)
 
 2. mixed(default默认选项）
 
 接下来，reset 会用 HEAD 指向的当前快照的内容来更新索引。
 --mixed是reset的默认参数，也就是当你不指定任何参数时的参数。它将重置HEAD到另外一个commit,并且重置index以便和HEAD相匹配，但是也到此为止。working copy不会被更改。所有该branch上从original HEAD（commit）到你重置到的那个commit之间的所有变更将作为local modifications保存在working area中，（被标示为local modification or untracked via git status)，但是并未staged的状态，你可以重新检视然后再做修改和commit
 
-![](http://oc98nass3.bkt.clouddn.com/15288001941702.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15288001941702.jpg)
 
-![](http://oc98nass3.bkt.clouddn.com/15282812385645.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15282812385645.jpg)
 
 3. hard
 
@@ -124,31 +134,16 @@ reset 要做的的第三件事情就是让工作目录看起来像索引。如�
 
 #### Git reflog
 
-![](http://oc98nass3.bkt.clouddn.com/15298440080689.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15298440080689.jpg)
 
 --hard参数将会blow out everything.它将重置HEAD返回到另外一个commit(取决于~12的参数），重置index以便反映HEAD的变化，并且重置working copy也使得其完全匹配起来。这是一个比较危险的动作，具有破坏性，数据因此可能会丢失！如果真是发生了数据丢失又希望找回来，那么只有使用：[git reflog](http://blog.csdn.net/ibingow/article/details/7541402)命令了。makes everything match the commit you have reset to.你的所有本地修改将丢失。如果我们希望彻底丢掉本地修改但是又不希望更改branch所指向的commit，则执行`git reset --hard = git reset --hard HEAD`. i.e. don't change the branch but get rid of all local changes.另外一个场景是简单地移动branch从一个到另一个commit而保持index/work区域同步。这将确实令你丢失你的工作，因为它将修改你的work tree！
 
-![](http://oc98nass3.bkt.clouddn.com/15288003695830.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15288003695830.jpg)
 
-![](http://oc98nass3.bkt.clouddn.com/15282812236408.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15282812236408.jpg)
 
+![](https://i.loli.net/2018/11/11/5be81289d5c01.jpg)
 
-```
-working index HEAD target         working index HEAD
-----------------------------------------------------
-  A       B     C    D     --soft   A       B     D
-                           --mixed  A       D     D
-                           --hard   D       D     D
-                           --merge (disallowed)
-
-working index HEAD target         working index HEAD
-----------------------------------------------------
-  A       B     C    C     --soft   A       B     C
-                           --mixed  A       C     C
-                           --hard   C       C     C
-                           --merge (disallowed)
-
-```                           
 
 ### 限定reset重置范围
 
@@ -161,11 +156,11 @@ working index HEAD target         working index HEAD
 
 所以它本质上只是将 file.txt 从 HEAD 复制到索引中。
 
-![](http://oc98nass3.bkt.clouddn.com/15288008596748.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15288008596748.jpg)
 
 更进一步，我们可以不让 Git 从 `HEAD` 拉取数据，而是通过具体指定一个提交来拉取该文件的对应版本。我们只需运行类似 于`git reset eb43bf file.txt`的命令即可。
 
-![](http://oc98nass3.bkt.clouddn.com/15288013833133.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15288013833133.jpg)
 
 
 
@@ -179,17 +174,17 @@ working index HEAD target         working index HEAD
 
 交再次修改了第一个文件。由于第二次提交是一个未完成的工作，因此你想要压缩它。
 
-![](http://oc98nass3.bkt.clouddn.com/15288545667739.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15288545667739.jpg)
 
 那么可以运行`git reset --soft HEAD~2`来将HEAD分支移动到一个旧一点的提交上(即你想要保留的第 一个提交):
 
-![](http://oc98nass3.bkt.clouddn.com/15288545968506.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15288545968506.jpg)
 
 注意，这时候因为是在上次提交的后，的`Index`暂存区和`Working Directory`是保持一致的，所以可以直接提交。
 
 然后只需再次运行`git commit`:
 
-![](http://oc98nass3.bkt.clouddn.com/15288546270954.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15288546270954.jpg)
 
 现在你可以查看可到达的历史，即将会推送的历史，现在看起来有个 v1 版 `file-a.txt` 的提交，接着第二个提 交将 `file-a.txt` 修改成了 v3 版并增加了 `file-b.txt`。包含 v2 版本的文件已经不在历史中了。
 
@@ -206,7 +201,7 @@ checkout对工作目录是安全的，它会通过检查来确保不会将已更
 * reset会不做检查把working directory里的所有内容都更新掉
 * reset把branch移动到HEAD指向的地方
 
-![](http://oc98nass3.bkt.clouddn.com/15288562338305.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15288562338305.jpg)
 
 ## reset和revert
 
@@ -218,7 +213,7 @@ reset是用来修改提交历史的，想象这种情况，如果你在2天前�
 
 这个时候你有两个选择，要么使用git revert（推荐），要么使用git reset。
 
-![](http://oc98nass3.bkt.clouddn.com/15285547131690.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15285547131690.jpg)
 
 上图可以看到**`git reset`是会修改版本历史的**，他会丢弃掉一些版本历史。
 

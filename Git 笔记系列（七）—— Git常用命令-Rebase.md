@@ -1,7 +1,30 @@
+---
+title: Git 笔记系列（七）—— Git常用命令-Rebase
+date: 2018-03-08 10:51:00
+tags: 
+    - Git
+---
+
 时间 | 更新备注
 --- | ---
 2018-03-08 |  新建文章
 2018-06-09 |  整理补充
+
+## rebase 变基
+
+### rebase的定义
+
+> Integrates the changes from the chosen branch
+into your working copy. Your current HEAD branch
+will be rebased onto the integrated revisions.
+
+```
+git-rebase - Reapply commits on top of another base tip
+```
+
+即将当前分支的提交放在其他分支的最新的提交后。但是这个`reapply`并非简单地将提交剪切复制到，**Rebase 实际上就是取出一系列的提交记录，“复制”它们，然后在另外一个地方逐个的放下去。**
+
+<!-- more -->
 
 ## 目录
 
@@ -15,15 +38,6 @@
 * [Git 笔记系列（八）—— Git常用命令-Stash等](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E5%85%AB%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Stash.html)
 * [Git 笔记系列（九）—— Git进阶](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B9%9D%EF%BC%89%E2%80%94%E2%80%94%20Git%E8%BF%9B%E9%98%B6.html)
 
-## rebase 变基
-
-### rebase的定义
-
-```
-git-rebase - Reapply commits on top of another base tip
-```
-
-即将当前分支的提交放在其他分支的最新的提交后。但是这个`reapply`并非简单地将提交剪切复制到，**Rebase 实际上就是取出一系列的提交记录，“复制”它们，然后在另外一个地方逐个的放下去。**
 
 ### rebase详解
 
@@ -37,7 +51,7 @@ $ git checkout -b mywork origin
 ```
 但是与此同时，有些人也在"origin"分支上做了一些修改并且做了提交了. 这就意味着"origin"和"mywork"这两个分支各自"前进"了，它们之间"分叉"了。
 
-![](http://oc98nass3.bkt.clouddn.com/15203114694870.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15203114694870.jpg)
 
 如果你想让"mywork"分支历史看起来像没有经过任何合并一样，你也许可以用`git rebase`:
 
@@ -50,7 +64,7 @@ $ git rebase origin
 
 你也可以看到以前的提交并没有被销毁。他们根本无法直接访问。如果你还记得，分支只是一个指向提交的指针。因此，如果分支和标签都不指向提交，则这些提交几乎不可能被访问，但这些提交仍然存在。
 
-![](http://oc98nass3.bkt.clouddn.com/15192866815450.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15192866815450.jpg)
 
 当'mywork'分支更新之后，它会指向这些新创建的提交(commit),而那些老的提交会被丢弃。 如果运行垃圾收集命令(pruning garbage collection), 这些被丢弃的提交就会删除. （请查看 git gc)
 
@@ -59,7 +73,7 @@ $ git rebase origin
 现在想想也是很low的做法，git rebase 可以帮你搞定这个问题。
 
 好了，随便提交了几个
-![](http://oc98nass3.bkt.clouddn.com/15178298763331.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178298763331.jpg)
 
 在使用git时，我们通常非常频繁地向repo中做commit，但是我们的commit本身往往是零散的不连续的，比如：
 
@@ -73,15 +87,15 @@ $ git rebase origin
 
 回顾之前在 分支的合并 中的一个例子，会看到开发任务分叉到两个不同分支，又各自提交了更新。
 
-![](http://oc98nass3.bkt.clouddn.com/15203215969566.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15203215969566.png)
 
 整合分支最容易的方法是 merge 命令。 它会把两个分支的最新快照（C3 和 C4）以及二者最近的共同祖先（C2）进行三方合并，合并的结果是生成一个新的快照（并提交）。
 
-![](http://oc98nass3.bkt.clouddn.com/15203216153820.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15203216153820.png)
 
 其实，还有一种方法：你可以提取在 C4 中引入的补丁和修改，然后在 C3 的基础上应用一次。 在 Git 中，这种操作就叫做 变基。 你可以使用 rebase 命令将提交到某一分支上的所有修改都移至另一分支上，就好像“重新播放”一样。
 
-![](http://oc98nass3.bkt.clouddn.com/15203251416822.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15203251416822.png)
 
 它的原理是首先找到这两个分支（即当前分支 experiment、变基操作的目标基底分支 master）的最近共同祖先 C2，然后对比当前分支相对于该祖先的历次提交，提取相应的修改并存为临时文件，然后将当前分支指向目标基底 C3, 最后以此将之前另存为临时文件的修改依序应用。（译注：写明了 commit id，以便理解，下同）
 
@@ -100,10 +114,10 @@ $ git checkout bugfix
 $ git rebase master
 ```
 
-![](http://oc98nass3.bkt.clouddn.com/15285113273242.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15285113273242.jpg)
 现在 bugFix 分支上的工作在 master 的最顶端，同时我们也得到了一个更线性的提交序列。
 
-![](http://oc98nass3.bkt.clouddn.com/15285114862099.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15285114862099.jpg)
 
 注意，提交记录 C3 依然存在（树上那个半透明的节点），而 C3' 是我们 Rebase 到 master 分支上的 C3 的副本。
 
@@ -116,11 +130,11 @@ $ git checkout master
 $ git rebase bugfix
 ```
 
-![](http://oc98nass3.bkt.clouddn.com/15285116391342.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15285116391342.jpg)
 
 好了！由于 `bugFix` 继承自 `master`，所以 Git 只是简单的把 `master` 分支的引用向前移动了一下而已。
 
-![](http://oc98nass3.bkt.clouddn.com/15285116198530.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15285116198530.jpg)
 
 ### rebase 和 merge
 
@@ -130,6 +144,7 @@ $ git rebase bugfix
 
 
 ### 二、解决冲突
+
 在rebase的过程中，也许会出现冲突(conflict). 在这种情况，Git会停止rebase并会让你去解决 冲突；在解决完冲突后，用"git-add"命令去更新这些内容的索引(index), 然后，你无需执行 git-commit,只要执行:
 ```
 $ git rebase --continue
@@ -140,7 +155,7 @@ $ git rebase --continue
 $ git rebase --abort
 ```
 
-#### `git rebase -i`
+####  重写历史 git rebase -i
 
 工作中，我们可能不小心写错commit，例如上面那个 “测试 git rebase”我写错了，我想改一改，怎么办呢？
 
@@ -155,10 +170,21 @@ git rebase -i 233d7b3
 ```
 然后就进入下面这里：
 
-![](http://oc98nass3.bkt.clouddn.com/15178298852746.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178298852746.jpg)
 
 
 这里就是我们熟悉的vi，按i进入insert模式，
+
+
+* pick = 要這條 commit ，什麼都不改
+* reword = 要這條 commit ，但要改 commit message
+* edit = 要這條 commit，但要改 commit 的內容
+* squash = 要這條 commit，但要跟前面那條合併，並保留這條的 messages
+* fixup = squash + 只使用前面那條 commit 的 message ，捨棄這條 message
+* exec = 執行一條指令（但我沒用過）
+
+
+[Git-rebase 小筆記 - Yu-Cheng Chuang’s Blog](https://blog.yorkxin.org/2011/07/29/git-rebase.html)
 
 我们是要修改，所以改成
 
@@ -169,13 +195,15 @@ reword 345c70f 测试 git rebase
      esc ： wq 保存退出
 
 ```
+接著儲存檔案後把檔案關掉（如 vim 的 :wq），就開始執行 rebase 啦，遇到 reword  時會再跳出編輯器，讓你重新輸入 commit message 。這時我把 studetns 改正為 students ，然後就跟平常 commit 一樣，存檔並關掉檔案。
 
-![](http://oc98nass3.bkt.clouddn.com/15178298937726.jpg)
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178298937726.jpg)
 
 
 i进入insert模式，修改commit内容，esc  ： wq 保存退出。
 
-最后还需要强push
+最后还需要强制push
 
 git push --force
 
@@ -188,7 +216,7 @@ git push --force
 git rebase -i f290515(我们要合并的commit的前一个)
 ```
 
-![](http://oc98nass3.bkt.clouddn.com/15178299079398.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178299079398.jpg)
 
 
 ```console
@@ -202,7 +230,7 @@ squash 345c70f 测试 git rebase
 我们可以这样修改  将后面两个改成`squash`，就是合并到第一个上去
 
 如果没有冲突就可以看到这个界面
-![](http://oc98nass3.bkt.clouddn.com/15178299134967.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178299134967.jpg)
 
 
 保存退出
@@ -212,7 +240,7 @@ squash 345c70f 测试 git rebase
 
 #### rebase和merge有什么区别呢
 
-![](http://oc98nass3.bkt.clouddn.com/15178300610660.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178300610660.jpg)
 
 现在我们在这个分支做一些修改，然后生成两个提交(commit).
 
@@ -225,11 +253,11 @@ $ git commit
 
 但是与此同时，有些人也在"origin"分支上做了一些修改并且做了提交了. 这就意味着"origin"和"mywork"这两个分支各自"前进"了，它们之间"分叉"了
 
-![](http://oc98nass3.bkt.clouddn.com/15178300701048.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178300701048.jpg)
 
 
 在这里，你可以用"pull"命令把"origin"分支上的修改拉下来并且和你的修改合并； 结果看起来就像一个新的"合并的提交"(merge commit):
-![](http://oc98nass3.bkt.clouddn.com/15178300745333.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178300745333.jpg)
 但是，如果你想让"mywork"分支历史看起来像没有经过任何合并一样，你也许可以用 git rebase:
 
 
@@ -240,8 +268,8 @@ $ git rebase origin
 
 这些命令会把你的"mywork"分支里的每个提交(commit)取消掉，并且把它们临时 保存为补丁(patch)(这些补丁放到".git/rebase"目录中),然后把"mywork"分支更新 为最新的"origin"分支，最后把保存的这些补丁应用到"mywork"分支上。
 
-![](http://oc98nass3.bkt.clouddn.com/15178300786831.jpg)
-![](http://oc98nass3.bkt.clouddn.com/15178301165540.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178300786831.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178301165540.jpg)
 
 
 ### 快速sum up： 核心工作流原则和心法
@@ -357,11 +385,28 @@ interactive rebasing就和普通的rebase很相像，它给你一个个地选择
 
 在这里你在rebase你的当前分支（experiment分支)到一个已经存在历史中的commit(origin/experiment).如果这个rebase不是interactive的话，那么这个动作是毫无意义的（实际上会被作为一个短路的no-op).但是正是有了这个-i选项，你将可以编辑rebase将要执行的这个脚本化过程。那个脚本将会打开一个git editor,就像我们在commit提交时弹出的编辑框一样。
 
+## Rebase的恢复
+
+
+1. 使用reflog查看命令
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15387150696176.jpg)
+- 找到rebase之前的hash
+- reset hash --hard
+
+1. 使用`ORIG_HEAD`
+ORIG_HEAD会保存上一次比较危险的rebase操作之前的的HEAD。
+
+```
+git reset ORIG_HEAD --hard
+```
+
+
 ## rebase的切换
 
 在对两个分支进行变基时，所生成的“重放”并不一定要在目标分支上应用，你也可以指定另外的一个分支进行应用。 就像 从一个特性分支里再分出一个特性分支的提交历史 中的例子那样。 你创建了一个特性分支 server，为服务端添加了一些功能，提交了 C3 和 C4。 然后从 C3 上创建了特性分支 client，为客户端添加了一些功能，提交了 C8 和 C9。 最后，你回到 server 分支，又提交了 C10。
 
-![](http://oc98nass3.bkt.clouddn.com/15203253826791.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15203253826791.png)
 
 假设你希望将 client 中的修改合并到主分支并发布，但暂时并不想合并 server 中的修改，因为它们还需要经过更全面的测试。 这时，你就可以使用 git rebase 命令的 --onto 选项，选中在 client 分支里但不在 server 分支里的修改（即 C8 和 C9），将它们在 master 分支上重放：
 
@@ -377,7 +422,7 @@ $ git rebase --onto master server client
 $ git checkout master
 $ git merge client
 ```
-![](http://oc98nass3.bkt.clouddn.com/15203254706437.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15203254706437.png)
 
 
 接下来你决定将 server 分支中的修改也整合进来。 使用 git rebase [basebranch] [topicbranch] 命令可以直接将特性分支（即本例中的 server）变基到目标分支（即 master）上。这样做能省去你先切换到 server 分支，再对其执行变基命令的多个步骤。
@@ -388,36 +433,124 @@ $ git rebase master server
 ```
 
 如图 将 server 中的修改变基到 master 上 所示，server 中的代码被“续”到了 master 后面。
-![](http://oc98nass3.bkt.clouddn.com/15203255477506.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15203255477506.png)
 
 ## rebase的风险
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15385903195845.jpg)
+
+因为在rebase 公共分支的时候，团队其他成员可能会已经提交，造成rebase修改历史之后，push推送到远端的时候，造成冲突，分支错乱。
 
 ### rebase黄金定律
 
 **不要对在你的仓库外有副本的分支（共享分支）执行变基。**
+**不要对已经推出去的内容进行修改历史**
 
  * 共享分支，我的意思是存在于远端存储库中的分支以及您团队中的其他人员可以进行分支。
 
 _rebase操作的实质是丢弃一些现有的提交，然后相应地新建一些内容一样但实际上不同的提交_。 如果你已经将提交推送至某个仓库，而其他人也已经从该仓库拉取提交并进行了后续工作，此时，如果你用 `git rebase` 命令重新整理了提交并再次推送，你的同伴因此将不得不再次将他们手头的工作与你的提交进行整合，如果接下来你还要拉取并整合他们修改过的提交，事情就会变得一团糟。
 
-永远不要rebase一个已经分享的分支（到非remote分支，比如rebase到master,develop,release分支上），也就是说永远不要rebase一个已经在中央库中存在的分支.只能rebase你自己使用的私有分支
+永远不要rebase一个已经分享的分支（到非remote分支，比如rebase到master,develop,release分支上），也就是说永远不要rebase一个已经在中央库中存在的分支.**只能rebase你自己使用的私有分支**
+
+
+### rebase正确使用例子
 
 如你和你的同事John都工作在一个feature开发上，你和他分别做了一些commit，随后你fetch了John的feature分支（或者已经被John分享到中央库的feature分支），那么你的repo的版本历史可能已经是下面的样子了：
-![](http://oc98nass3.bkt.clouddn.com/15178302903450.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178302903450.jpg)
 
 这时你希望集成John的feature开发工作，你也有两个选择，要么merge,要么rebase,
-![](http://oc98nass3.bkt.clouddn.com/15178302864675.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15178302864675.jpg)
 
 记住在这个场景中，你rebase到John/feature分支的操作并不违反rebase的黄金定律，因为：
 
 只有你的local本地私有（还未push的） `feature commits`被移动和重写历史了，而你的本地commit之前的所有commit都未做改变。这就像是说“把我的改动放到John的工作之上”。在大多数情况下，这种rebase比用merge要好很多
 
-上面这个例子中展示了已经在中央库存在的feature分支，两个开发人员做了对feature分支针对master做rebase操作后，再次push并且同步工作带来的灾难：历史混乱，并且merge后存在多个完全相同的changeset。
-结论：只要你的分支上需要rebase的所有commits历史还没有被push过(比如上例中rebase时从分叉处开始有两个commit历史会被重写)，就可以安全地使用git rebase来操作。
+### rebase错误使用例子
+
+[Git Rebase原理以及黄金准则详解 - 某熊的全栈之路 - SegmentFault 思否](https://segmentfault.com/a/1190000005937408)
+
+![](https://segmentfault.com/img/remote/1460000005937411)
+
+相信对于rebase肯定不会陌生，就好像上图描述的过程一样，当你使用rebase命令的时候，即好像将你需要去rebase的分支拔下来然后重新插到另一个分支上。官方对于rebase的描述为：
+
+```
+
+“git-rebase: Forward-port local commits to the updated upstream head”— git doc
+
+```
+
+翻译一下，就是讲你在某个分支上的所有提交记录移花接木到另一个分支上。这边需要强调一个概念：reapply，使用rebase并不是简单地好像你用ctrl-x/ctrl-v进行剪切复制一样，rebase会依次地将你所要操作的分支的所有提交应用到目标分支上。也就是说，实际上在执行rebase的时候，有两个隐含的注意点：
+
+*   在重放之前的提交的时候，Git会创建新的提交，也就是说即使你重放的提交与之前的一模一样Git也会将之当做新的独立的提交进行处理。
+
+*   Git rebase并不会删除老的提交，也就是说你在对某个分支执行了rebase操作之后，老的提交仍然会存放在.git文件夹的objects目录下。如果你对于Git是如何存放你的提交不太了解的话可以参考这篇文章：[Understanding git for real by exploring the .git directory](https://medium.freecodecamp.com/understanding-git-for-real-by-exploring-the-git-directory-1e079c15b807#.6ylqa5e2w)
+
+基于以上表述，我们可以得出以下相对更准确的Git rebase的工作流程：
+
+![](https://segmentfault.com/img/remote/1460000005937418)
+
+从上图可以看出，在对特征分支进行rebase之后，其等效于创建了新的提交。并且老的提交也没有被销毁，只是简单地不能再被访问或者使用。在对于分支的章节我们曾经提及，一个分支只是一个执行提交的指针。因此如果既没有分支或者Tag指向某个提交，该提交将无法再被访问使用，但是该提交会一直存在于你的文件系统中，占用着你的磁盘存储。
+
+
+> “No one shall rebase a shared branch” — Everyone about rebase
+
+估计你也肯定看过这个原则，不过可能表述不一样罢了。本章节就是用实例的角度来探讨下，为啥不能再一个共享的分支上进行Git rebase操作。所谓共享的分支，即是指那些存在于远端并且允许团队中的其他人进行Pull操作的分支。假设现在Bob和Anna在同一个项目组中工作，项目所属的仓库和分支大概是下图这样：
+
+![](https://segmentfault.com/img/remote/1460000005937420)
+
+现在Bob为了图一时方便打破了原则，正巧这时Anna在特征分支上进行了新的提交，此时的结构图大概是这样的：
+
+![](https://segmentfault.com/img/remote/1460000005937424)
+
+当Bob打算推送自己的分支到远端的时候，它收到了如下的警告：
+
+![](https://segmentfault.com/img/remote/1460000005937422)
+
+Git尝试着使用fast-forward来合并你的分支，具体的细节我们会在其他博客中进行讨论，这边只需要明白远端的Git Server被Bob搞得一头雾水，不知道应该如何去合并。此时Bob为了推送他的本地的提交，只能选择强行合并，即告诉远端：不要再尝试着合并我推送给你的和你已经有点提交，一切按照我推送过去的来。那么Git会进行如下操作：
+
+![](https://segmentfault.com/img/remote/1460000005937426)
+
+然后呢，当Anna也进行推送的时候，她会得到如下的提醒：
+
+![](https://segmentfault.com/img/remote/1460000005937428)
+
+这个消息很正常，没啥特殊的，只是Git提醒Anna她本地的版本与远程分支并不一致，在Anna提交之前，分支中的Commit序列是如下这样的：
+
+```
+
+A--B--C--D'   origin/feature // GitHub
+
+A--B--D--E    feature        // Anna
+
+```
+
+在进行Pull操作之后，Git会进行自动地合并操作，结果大概是这样的：
+
+![](https://segmentfault.com/img/remote/1460000005937430)
+
+这个第M个提交即代表着合并的提交，也就是Anna本地的分支与Github上的特征分支最终合并的点，现在Anna解决了所有的合并冲突并且可以Push她的代码，在Bob进行Pull之后，每个人的Git Commit结构为：
+
+![](https://segmentfault.com/img/remote/1460000005937432)
+
+到这里，看到上面这个混乱的流线图，相信你对于Rebase和所谓的黄金准则也有了更形象深入的理解。这还只是仅有两个人，一个特征分支的项目因为误用rebase产生的后果。如果你团队中的每个人都对公共分支进行rebase操作，那还不得一团乱麻。另外，相信你也注意到，在远端的仓库中存有大量的重复的Commit信息，这会大大浪费我们的存储空间。如果你还觉得这么什么，那我们来假设下还有一哥们Emma，第三个开发人员，在他进行了本地Commit并且Push到远端之后，仓库变为了：
+
+![](https://segmentfault.com/img/remote/1460000005937489)
+
+在执行git rebase之前，总是多问问你自己：“有没有其他人也需要这个分支来工作？”，如果答案是yes，那么你就需要思考必须使用一种非破坏性的方式来完成rebase一样的工作（就是需要合入别人的工作成果），比如使用git revert命令。否则，如果这个branch没有别人来使用，那么很好，你可以非常安全地随心所欲地re-write history（注意rebase往往会重写历史，所有已经存在的commits虽然内容没有改变，但是commit本身的hash都会改变!!!）
+
 
 ### 用rebase解决rebase
 
 在本例中另一种简单的方法是使用 git pull --rebase 命令而不是直接 git pull。 又或者你可以自己手动完成这个过程，先 `git fetch`，再 `git rebase teamone/master`。
+
+## Rebase实例
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15387162622719.jpg)
+
+rebase生成新的节点，包含变基后的所有改动。
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15387164945050.jpg)
+
 
 ## 总结
 
@@ -425,6 +558,18 @@ _rebase操作的实质是丢弃一些现有的提交，然后相应地新建一�
 
 总的原则是，只对尚未推送或分享给别人的**本地修改**执行变基操作清理历史，从不对已推送至别处的提交执行变基操作**，这样，你才能享受到两种方式带来的便利。
 一句话，私有的用rebase，公开的用merge。
+
+
+### 结论
+
+只要你的分支上需要rebase的所有commits历史还没有被push过(比如上例中rebase时从分叉处开始有两个commit历史会被重写)，就可以安全地使用git rebase来操作。
+上述结论可能还需要修正：对于不再有子分支的branch，并且因为rebase而会被重写的commits都还没有push分享过，可以比较安全地做rebase
+
+上述结论可能还需要修正：对于不再有子分支的branch，并且因为rebase而会被重写的commits都还没有push分享过，可以比较安全地做rebase
+
+我们在rebase自己的私有分支后希望push到中央库中，但是却会由于rebase改写了历史，因此push时肯定会存在冲突，从而git拒绝你的push，这时，你可以安全地使用-f参数来覆盖中央库的历史（同时其他对这个feature也使用的人员可以git pull）:
+
+git push --force
 
 用rebase：
 * 一个人工作
@@ -436,34 +581,6 @@ _rebase操作的实质是丢弃一些现有的提交，然后相应地新建一�
 * 公开分支
 * 公开内容
 
-
-#### 总结2
-
-搞清楚这个问题首先要搞清楚merge和rebase背后的含义。先看merge，官方文档给的说明是：git-merge - Join two or more development histories together顾名思义，当你想要两个分支交汇的时候应该使用merge。根据官方文档给的例子，是master merge topic，如图：
-
-```
-                     A---B---C topic
-                    /         \
-               D---E---F---G---H master
-```
-然而在实践中，在H这个commit上的merge经常会出现merge conflict。为了避免解决冲突的时候引入一些不必要的问题，工程中一般都会规定no conflict merge。比如你在github上发pull request，如果有conflict就会禁止merge。所以才会有题主问的问题：在当前的topic分支，想要引入master分支的F、G commit上的内容以避免merge conflict，方便最终合并到master。这种情况下用merge当然是一个选项。用merge代表了topic分支与master分支交汇，并解决了所有合并冲突。然而merge的缺点是引入了一次不必要的history join。如图：                
-
-      
-```
-       A--B--C-X topic
-                    /       / \
-               D---E---F---G---H master
-```
-               
-其实仔细想一下就会发现，在引入master分支的F、G commit这个问题上，我们并没有要求两个分支必须进行交汇(join)，我们只是想避免最终的merge conflict而已。rebase是另一个选项。rebase的含义是改变当前分支branch out的位置。这个时候进行rebase其实意味着，将topic分支branch out的位置从E改为G，如图：                      
-```
-                  A---B---C topic
-                            /         
-               D---E---F---G master
-```
-在这个过程中会解决引入F、G导致的冲突，同时没有多余的history join。但是rebase的缺点是，改变了当前分支branch out的节点。如果这个信息对你很重要的话，那么rebase应该不是你想要的。rebase过程中也会有多次解决同一个地方的冲突的问题，不过可以用squash之类的选项解决。个人并不认为这个是rebase的主要问题。综上，其实选用merge还是rebase取决于你到底是以什么意图来避免merge conflict。实践上个人还是偏爱rebase。一个是因为branch out节点不能改变的情况实在太少。另外就是频繁从master merge导致的冗余的history join会提高所有人的认知成本。
-
-[搞清楚这个问题首先要搞清楚merge和rebase背后的含义](https://www.zhihu.com/question/36509119)
 
 ## 参考
 

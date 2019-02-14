@@ -1,7 +1,20 @@
+---
+title: Git 笔记系列（四）—— Git常用命令-Checkout
+date: 2018-02-28 21:24:01
+tags: 
+    - Git
+---
+
 时间 | 更新备注
 --- | ---
 2018-02-28 |  新建文章
 2018-06-06 |  添加checkout命令
+
+## 引言
+
+> 上篇介绍`Git`的流程涉及了很多命令，这篇将对介绍`Git`工作流的命令进行梳理，希望增加对`Git`的理解，方便大家的使用。
+
+<!-- more -->
 
 ## 目录
 
@@ -14,10 +27,6 @@
 * [Git 笔记系列（七）—— Git常用命令-Rebase](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B8%83%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Rebase.html)
 * [Git 笔记系列（八）—— Git常用命令-Stash等](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E5%85%AB%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Stash.html)
 * [Git 笔记系列（九）—— Git进阶](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B9%9D%EF%BC%89%E2%80%94%E2%80%94%20Git%E8%BF%9B%E9%98%B6.html)
-
-## 引言
-
-> 上篇介绍`Git`的流程涉及了很多命令，这篇将对介绍`Git`工作流的命令进行梳理，希望增加对`Git`的理解，方便大家的使用。
 
 
 ## checkout检出
@@ -38,7 +47,7 @@ git checkout命令用于切换分支或恢复工作树文件。git checkout是gi
 用法二： git checkout [<branch>]   切换分支
 用法三： git checkout [-m] [[-b|--orphan] <new_branch>] [<start_point>]      从另一个提交中取出文件
 ```
-![](http://oc98nass3.bkt.clouddn.com/14936268612321.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/14936268612321.jpg)
 
 
 下面通过一些示例，具体的看一下检出命令的不同用法。
@@ -75,7 +84,7 @@ $ `git branch -f BranchName HashCode`
 $ `git branch -f BranchName OtherBranchName~num`
 ```
 
-![](http://oc98nass3.bkt.clouddn.com/15286770471212.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15286770471212.jpg)
 
 注意，`HEAD`指针是由Checkout命令修改指向，后面讲到的分支的指向由`git branch -f BranchName HashCode`来修改，可以使用`HEAD`指针作为相对位置进行修改分支的指向。
 
@@ -131,7 +140,7 @@ $ git checkout commit_id -- file_name
 所以需要git add。这个命令的意思是，把Changed的文件的内容同步到Index区域里。这样Working Directory和Index区域的内容就一致了。这个过程被称之为stage
 
 
-![](http://oc98nass3.bkt.clouddn.com/15288012547033.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15288012547033.jpg)
 
 这个时候git status的结果是：
 
@@ -197,7 +206,7 @@ git reset --hard HEAD~1
 
 示例：
 
-![](http://oc98nass3.bkt.clouddn.com/15287143938274.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15287143938274.jpg)
 
 撤销提交
 
@@ -221,7 +230,7 @@ git revert <commit-id>
 * `git checkout HEAD -- files` 回滚到复制最后一次提交。
 * `git checkout HEAD filename`: Discards changes in the working directory.
 
-![](http://oc98nass3.bkt.clouddn.com/14936234442203.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/14936234442203.jpg)
 
 * `git reset HEAD filename`: Unstages file changes in the staging area.
 
@@ -229,7 +238,7 @@ git revert <commit-id>
 
 * `git reset -- files` 用来撤销最后一次git add files，你也可以用git reset` 撤销所有暂存区域文件。
 
-![](http://oc98nass3.bkt.clouddn.com/14936233428927.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/14936233428927.jpg)
 
 ## 参考
 

@@ -1,7 +1,20 @@
+---
+title: Git 笔记系列（一）—— Git简介
+date: 2018-02-27 10:31:01
+tags: 
+    - Git
+---
+
 时间 | 更新备注
 --- | ---
 2018-02-27 |  新建文章
 2018-06-07 |  整理补充
+
+# 引言
+
+> `Git`很多开发团队在使用，但是`Git`很多强大的特性不一定都很了解，基于以前的使用以及参考`Git`的博客，将用一系列文章介绍`Git`, 从原理到常用命令，希望能更好的使用`Git`, 提高团队开发效率。
+
+<!-- more -->
 
 # 目录
 
@@ -14,10 +27,6 @@
 * [Git 笔记系列（七）—— Git常用命令-Rebase](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B8%83%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Rebase.html)
 * [Git 笔记系列（八）—— Git常用命令-Stash等](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E5%85%AB%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Stash.html)
 * [Git 笔记系列（九）—— Git进阶](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B9%9D%EF%BC%89%E2%80%94%E2%80%94%20Git%E8%BF%9B%E9%98%B6.html)
-
-# 引言
-
-> `Git`很多开发团队在使用，但是`Git`很多强大的特性不一定都很了解，基于以前的使用以及参考`Git`的博客，将用一系列文章介绍`Git`, 从原理到常用命令，希望能更好的使用`Git`, 提高团队开发效率。
 
 ## 关于版本控制
 
@@ -33,6 +42,7 @@
 版本控制的软件和设计模式有很多，但是，你来阅读这`Git`这一系列文章我相信至少是对`Git`产生了兴趣，那就不妨点击`阅读全文`，进来坐坐。
 版本控制（Revision control）是一种在开发的过程中用于管理我们对文件、目录或工程等内容的修改历史，方便查看更改历史记录，备份以便恢复以前的版本的软件工程技术。
 
+
 ### 版本控制的好处
 
 * 实现跨区域多人协同开发
@@ -43,13 +53,13 @@
 * 跟踪记录整个软件的开发过程
 * 减轻开发人员的负担，节省时间，同时降低人为错误
 
-![](http://oc98nass3.bkt.clouddn.com/15287082850994.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15287082850994.jpg)
 
 ### 集中化管理系统
 
 `Centralized Version Control Systems`，简称 `CVCS`， 这类系统，诸如 CVS、Subversion 以及 Perforce 等，都有一个单一的集中管理的服务器，保存所有文件的修订版本，而*协同工作的人们都通过客户端连到这台服务器，取出最新的文件或者提交更新*。 多年以来，这已成为版本控制系统的标准做法。它的工作原理是在硬盘上保存补丁集（补丁是指文件修订前后的变化）；通过应用所有的补丁，可以重新计算出各个版本的文件内容。
 
-![](http://oc98nass3.bkt.clouddn.com/15195449715884.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15195449715884.png)
 
 评价：这种方式解决了版本控制问题，但是过于依赖中央服务器——`Central VCS Server`，如果中央服务器出现问题，将不可以再提交代码，如果数据未备份，无法恢复，则丢失所有的数据，文件和log提交记录，而且本地只是保存一个版本的快照，从而只剩下各个用户的本地快照记录。
 
@@ -60,7 +70,7 @@
 `Distributed Version Control System`，简称`DVCS`， 在这类系统中，代表的有 `Git`、Mercurial、Bazaar 以及 Darcs 等，**客户端并不只提取最新版本的文件快照，而是把代码仓库完整地镜像下来**。 这么一来，任何一处协同工作用的服务器发生故障，事后都可以用任何一个镜像出来的本地仓库恢复。 因为每一次的克隆操作，实际上都是一次对代码仓库的完整备份。
 
  分布式版本控制系统允许对项目的每个文件、分支和迭代进行完全访问，并允许每个用户访问所有更改的完整和自包含的历史。不像曾经流行的集中式版本控制系统，像Git那样的DVCSs不需要与中央存储库的持续连接。开发人员可以在任何地方工作，并与任何时区异步协作。
-![](http://oc98nass3.bkt.clouddn.com/15195454633846.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15195454633846.jpg)
 
 # 简介
 
@@ -143,13 +153,13 @@ So, what hell is Git?
 
 将保存的信息看作是一组文件+文件随时间累积的差异。
 
-![](http://oc98nass3.bkt.clouddn.com/15174741778710.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15174741778710.png)
 
 * `Git`——直接记录快照，而非差异比较
 
 每次你提交更新，或在 `Git` 中保存项目状态时，它主要对当时的全部文件制作一个快照并保存这个快照的索引。 为了高效，如果文件没有修改，`Git` 不再重新存储该文件，而是只保留一个链接指向之前存储的文件。 `Git` 对待数据更像是一个快照流。
 
-![](http://oc98nass3.bkt.clouddn.com/15195464162401.png)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15195464162401.png)
 
 这是 `Git` 与几乎所有其它版本控制系统的重要区别, `Git` 分支管理时，将探究这种方式对待数据所能获得的益处。
  
@@ -180,7 +190,7 @@ So, what hell is Git?
 
 由此引入 `Git` 项目的的概念：`Git` 仓库、工作目录以及暂存区域。一个`Git`项目可以被看做一下三个部分：
 
-![](http://oc98nass3.bkt.clouddn.com/15287084301410.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15287084301410.jpg)
 
 1. **Working Directory**: 工作目录是对项目的某个版本独立提取出来的内容。 这些从 `Git` 仓库的压缩数据库中提取出来的文件，放在磁盘上供你使用或修改。你将在里面完成文件的创建、编辑、删除、整理的所有工作。
 2. **Staging Area**: **暂存区域是一个文件**，保存了下次将提交的文件列表信息，一般在 `Git` 仓库目录中。 有时候也被称作`‘索引’'，不过一般说法还是叫暂存区域，列出对工作目录所做的更改。
@@ -192,7 +202,7 @@ So, what hell is Git?
 工作区（Working Directory）就是你本地仓库文件夹里能看到的目录。
 
 版本库（Repository） 工作区有一个隐藏目录.git，这个不算工作区，而是Git的版本库。
-![](http://oc98nass3.bkt.clouddn.com/15282570694035.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15282570694035.jpg)
 
 Git的版本库里存了很多东西，其中最重要的就是称为stage（或者叫index）的暂存区，还有Git为我们自动创建的第一个分支master，以及指向master的一个指针叫`HEAD`。
 
@@ -209,7 +219,7 @@ Git的版本库里存了很多东西，其中最重要的就是称为stage（或
 * git reset -- files 用来撤销最后一次git add files，你也可以用git reset 撤销所有暂存区域文件。
 * git checkout -- files 把文件从暂存区域复制到工作目录，用来丢弃本地修改。暂存区的所有内容提交到当前分支
 
-![](http://oc98nass3.bkt.clouddn.com/15190972722623.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15190972722623.jpg)
 
 ## Git 配置
 
@@ -277,14 +287,40 @@ build/ #忽略build/目录下的所有文件
 doc/*.txt #会忽略 doc/notes.txt 但不包括 doc/server/arch.txt
 ```
 
+## Git 配置问题
+
+### 多个git账号切换
+
+如果本地有多个Git账号，添加`ssh`秘钥后，就会在`~/.ssh/`文件夹中生成多个对应的ssh秘钥。
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15364877367764.jpg)
+
+然而可能在你提交的时候，你当前ssh对应的git账号并非你所需要提交的目标账号，可以通过以下步骤制定目标Git账号：
+
+* 用： `ssh -T git@github.com`命令，检查当前配置的SSH对应的git账号；
+* 用`$ ssh-add -K ~/.ssh/id_rsa` (id_rsa对应目标账户的私钥)命令，制定目标Git账号。
+
+
+### 仓库出现多个用户和邮箱
+
+问题：More than one value for the key user.name Git
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15385835895868.jpg)
+
+```
+# If you just want to reset all of them:
+git config --local --replace-all user.email "new@mail.com"
+git config --global --replace-all user.email "new@mail.com"
+```
+[github - More than one value for the key user.name Git - Stack Overflow](https://stackoverflow.com/questions/4310974/more-than-one-value-for-the-key-user-name-git)
+
 ## Where to Go Next
 
 读完这篇相信你对 `Git` 有了更初步的理解，那么具体在开发中，如何使用用`Git`来完成版本控制，可以在下篇[Git 笔记系列（二）—— Git工作流程](http://frizzlefur.com/2018/02/28/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%BA%8C%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B/)得到回答，第二篇将会对 `Git` 的工作流和常用命令进行简单介绍。
 
 # 参考
 
-1. [learngitbranching](https://learngitbranching.js.org/) 交互式学习Git的网站
-2. [ProGit中文版](http://git.oschina.net/progit/)ProGit中文版
+1. [ProGit中文版](http://git.oschina.net/progit/) ProGit中文版
+2. [learngitbranching](https://learngitbranching.js.org/) 交互式学习Git的网站
 3. [Resources to learn Git](https://try.github.io/) Resources to learn Git
 4. [Setting up a repository | Atlassian Git Tutorial](https://www.atlassian.com/Git/tutorials/setting-up-a-repository)
 5. [Git-recipes](https://Github.com/geeeeeeeeek/Git-recipes) 高质量的Git中文教程，Atlassian Git Tutorial的翻译

@@ -1,7 +1,26 @@
+---
+title: Git 笔记系列（九）—— Git进阶
+date: 2018-04-26 00:19:10
+tags: 
+    - Git
+---
+
 时间 | 更新备注
 --- | ---
-2018-06-26 |  新建文章
+2018-04-26 |  新建文章
 2018-09-09 |  添加git账号切换
+
+
+## Git 飞行规则
+
+[git-flight-rules/README_zh-CN.md at master · k88hudson/git-flight-rules](https://github.com/k88hudson/git-flight-rules/blob/master/README_zh-CN.md)
+
+
+## git-tips: Git的奇技淫巧
+
+[521xueweihan/git-tips: Git的奇技淫巧](https://github.com/521xueweihan/git-tips#%E5%B1%95%E7%A4%BA%E6%89%80%E6%9C%89%E5%BF%BD%E7%95%A5%E7%9A%84%E6%96%87%E4%BB%B6)
+
+<!-- more -->
 
 ## 目录
 
@@ -15,15 +34,376 @@
 * [Git 笔记系列（八）—— Git常用命令-Stash等](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E5%85%AB%EF%BC%89%E2%80%94%E2%80%94%20Git%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4-Stash.html)
 * [**Git 笔记系列（九）—— Git进阶**](http://frizzlefur.com/Git%20%E7%AC%94%E8%AE%B0%E7%B3%BB%E5%88%97%EF%BC%88%E4%B9%9D%EF%BC%89%E2%80%94%E2%80%94%20Git%E8%BF%9B%E9%98%B6.html)
 
-## 多个git账号
 
-如果本地有多个Git账号，添加`ssh`秘钥后，就会在`~/.ssh/`文件夹中生成多个对应的ssh秘钥。
-![](http://oc98nass3.bkt.clouddn.com/15364877367764.jpg)
 
-然而可能在你提交的时候，你当前ssh对应的git账号并非你所需要提交的目标账号，可以通过以下步骤制定目标Git账号：
+## Git fetch
 
-* 用： `ssh -T git@github.com`命令，检查当前配置的SSH对应的git账号；
-* 用`$ ssh-add -K ~/.ssh/id_rsa` (id_rsa对应目标账户的私钥)命令，制定目标Git账号。
+fetch从远程存储库下载更改，但不会将它们集成到工作副本中。因此，Fetch是用来了解远程上发生的事情的概况.
+
+一般如果不确定是否想要合并代码，可以先使用`git fetch`查看远端的和本地的diff改动.
+
+```
+git fetch origin master
+git difftool origin
+```
+之后可以进入图形化的 对比界面
+
+[Where to find changes due to `git fetch` - Stack Overflow](https://stackoverflow.com/questions/10678495/where-to-find-changes-due-to-git-fetch)
+
+### FETCH_HEAD
+
+理解 fetch 的关键, 是理解 FETCH_HEAD.
+FETCH_HEAD： 是一个版本链接，记录在本地的一个文件中，指向着目前已经从远程仓库取下来的分支的末端版本。
+
+### 常见的git fetch 使用方式
+
+1. git fetch
+- 创建并更新所有远程分支的本地远程分支.
+- 设定当前分支的FETCH_HEAD为远程服务器的master分支 (上面说的第一种情况)
+
+需要注意的是: **和push不同, fetch会自动获取远程`新加入'的分支.**
+
+2. git fetch origin
+- 同上, 只不过手动指定了remote.
+
+3. git fetch origin branch1
+- 设定当前分支的 FETCH_HEAD' 为远程服务器的branch1分支`.
+- 注意: 在这种情况下, 不会在本地创建本地远程分支, 这是因为:
+- 这个操作是git pull origin branch1的第一步, 而对应的pull操作,并不会在本地创建新的branch.
+
+
+### 与git pull的区别
+
+git pull 会获取所有远程索引，并把它们的数据都合并到本地分支中来。
+
+## Git 比较差异
+
+### git difftol
+
+最方便的使用kaleidoscope进行节点的查看
+
+```
+git difftool <local commit>  <another commit>
+```
+
+### 使用log来打印diff
+
+```
+ git log -p <branch>  a<another-branch> -<log number>
+ 
+ git log origin/master ^master
+```
+
+
+## 分支跟踪 
+
+从远程分支 checkout 出来的本地分支，称为 跟踪分支 (tracking branch)。跟踪分支是一种和某个远程分支有直接联系的本地分支。在跟踪分支里输入 git push，Git 会自行推断应该向哪个服务器的哪个分支推送数据。同样，在这些分支里运行 git pull 会获取所有远程索引，并把它们的数据都合并到本地分支中来。
+
+
+在克隆仓库时，Git 通常会自动创建一个名为 master 的分支来跟踪 origin/master。这正是 git push 和 git pull 一开始就能正常工作的原因。当然，你可以随心所欲地设定为其它跟踪分支，比如 origin 上除了 master 之外的其它分支。刚才我们已经看到了这样的一个例子：git checkout -b [分支名] [远程名]/[分支名]。如果你有 1.6.2 以上版本的 Git，还可以用 --track 选项简化：
+
+
+```
+$ git checkout --track origin/serverfix
+    Branch serverfix set up to track remote branch refs/remotes/origin/serverfix.
+    Switched to a new branch "serverfix"
+
+```
+
+## 合并多个commits
+
+使用squash
+
+squash = use commit, but meld into previous commit
+
+
+## Git的撤销、回退
+
+Reset、Checkout、Revert-的选择
+
+### Reset
+
+在提交层面上，reset 将一个分支的末端指向另一个提交。这可以用来移除当前分支的一些提交。比如，下面这两条命令让 hotfix 分支向后回退了两个提交。
+
+
+```
+git checkout hotfix
+git reset HEAD~2
+
+```
+
+hotfix 分支末端的两个提交现在变成了悬挂提交。也就是说，下次 Git 执行垃圾回收的时候，这两个提交会被删除。换句话说，如果你想扔掉这两个提交，你可以这么做。reset 操作如下图所示：
+
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15385843848954.jpg)
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15385844107552.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15385898811827.jpg)
+
+
+### Checkout
+
+你应该已经非常熟悉提交层面的 git checkout。当传入分支名时，可以切换到那个分支。
+
+git checkout hotfix
+上面这个命令做的不过是将HEAD移到一个新的分支，然后更新工作目录。因为这可能会覆盖本地的修改，Git 强制你提交或者缓存工作目录中的所有更改，不然在 checkout 的时候这些更改都会丢失。和 git reset 不一样的是，git checkout 没有移动这些分支。
+
+将 HEAD 从 master 移到 hotfix
+
+除了分支之外，你还可以传入提交的引用来 checkout 到任意的提交。这和 checkout 到另一个分支是完全一样的：把 HEAD 移动到特定的提交。比如，下面这个命令会 checkout 到当前提交的祖父提交。
+
+```
+git checkout HEAD~2
+```
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15385845455044.jpg)
+
+这对于快速查看项目旧版本来说非常有用。但如果你当前的 HEAD 没有任何分支引用，那么这会造成 HEAD 分离。这是非常危险的，如果你接着添加新的提交，然后切换到别的分支之后就没办法回到之前添加的这些提交。因此，在为分离的 HEAD 添加新的提交的时候你应该创建一个新的分支。
+
+### Revert
+
+Revert 撤销一个提交的同时会创建一个新的提交。这是一个安全的方法，因为它不会重写提交历史。比如，下面的命令会找出倒数第二个提交，然后创建一个新的提交来撤销这些更改，然后把这个提交加入项目中。
+
+
+```
+git checkout hotfix
+git revert HEAD~2
+```
+
+如下图所示：
+
+revert到倒数第二个commit
+
+相比 git reset，它不会改变现在的提交历史。**因此，git revert 可以用在公共分支上，git reset 应该用在私有分支上。你也可以把 git revert 当作撤销已经提交的更改，而 git reset HEAD 用来撤销没有提交的更改。**
+
+
+就像 git checkout 一样，git revert 也有可能会重写文件。所以，Git 会在你执行 revert 之前要求你提交或者缓存你工作目录中的更改。
+
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15385897204324.jpg)
+
+[Git如何回滚一次错误的合并 - 掘金](https://juejin.im/post/5b5ab8136fb9a04f834659ba#heading-6)
+
+
+[Reset、Revert 跟 Rebase 指令有什麼差別？ - 為你自己學 Git | 高見龍](https://gitbook.tw/chapters/rewrite-history/reset-revert-and-rebase.html)
+
+### 這三个指令差別
+表格归纳一下：
+
+指令 | 改变历史记录 | 	说明
+--- | --- | --- 
+Reset | 	是 | 	把目前的狀態設定成某個指定的 Commit 的狀態，通常適用於尚未推出去的 Commit。
+Rebase | 	是 | 	不管是新增、修改、刪除 Commit 都相當方便，用來整理、編輯還沒有推出去的 Commit 相當方便，但通常也只適用於尚未推出去的 Commit。
+Revert | 否	 | 新增一個 Commit 來反轉（或說取消）另一個 Commit 的內容，原本的 Commit 依舊還是會保留在歷史紀錄中。雖然會因此而增加 Commit 數，但通常比較適用於已經推出去的 Commit，或是不允許使用 Reset 或 Rebase 之修改歷史紀錄的指令的場合。
+
+
+
+## 忽略文件
+
+在git中如果想忽略掉某个文件，不让这个文件提交到版本库中，可以使用修改根目录中 .gitignore 文件的方法（如果没有这个文件，则需自己手工建立此文件）。这个文件每一行保存了一个匹配的规则例如：
+
+```
+# 此为注释 – 将被 Git 忽略
+
+*.sample 　　 # 忽略所有 .sample 结尾的文件
+!lib.sample 　　 # 但 lib.sample 除外
+/TODO 　　 # 仅仅忽略项目根目录下的 TODO 文件，不包括 subdir/TODO
+build/ 　　 # 忽略 build/ 目录下的所有文件
+doc/*.txt 　　# 会忽略 doc/notes.txt 但不包括 doc/server/arch.txt
+
+```
+### .gitignore规则不生效的解决办法
+
+把某些目录或文件加入忽略规则，按照上述方法定义后发现并未生效，原因是.gitignore只能忽略那些原来没有被追踪的文件，如果某些文件已经被纳入了版本管理中，则修改.gitignore是无效的。那么解决方法就是先把本地缓存删除（改变成未被追踪状态），然后再提交：
+
+``` 
+git rm -r --cached .
+git add .
+git commit -m 'update .gitignore'
+```
+
+
+## Diff tool in Git GUI
+
+* 设置合并工具
+`Kaleidoscope`是一款很不错的diff工具
+如果您在使用tower，请查看
+
+[Diff & Merge Tools - Tower Help](https://www.git-tower.com/help/mac/integration/custom-diff-tools)
+
+create a file named "CompareTools.plist" and put it into "~/Library/Application Support/com.fournova.Tower3/CompareTools/".
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" 
+    "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+    <dict>
+        <key>ApplicationIdentifier</key>
+        <string>com.madebysofa.Kaleidoscope</string>
+        <key>ApplicationName</key>
+        <string>Kaleidoscope</string>
+        <key>DisplayName</key>
+        <string>Kaleidoscope</string>
+        <key>LaunchScript</key>
+        <string>kaleidoscope.sh</string>
+        <key>Identifier</key>
+        <string>kaleidoscope</string>
+        <key>SupportsMergeTool</key>
+        <false/>
+        <key>SupportsDiffChangeset</key>
+        <true/>
+    </dict>
+</array>
+</plist>
+```
+
+
+## SSH Key
+
+使用远程服务进行身份验证通常是使用 SSH 密钥完成的。虽然是一个非常安全和专业的方法, 但它可能是一个有点繁琐的设置和管理。通过允许您从应用程序内部管理您的帐户的 SSH 密钥, 
+
+[Using and Managing SSH Keys - Tower Help](https://www.git-tower.com/help/mac/manage-hosting-services/manage-ssh-keys)
+
+
+## Git Flow 
+
+
+> 我说的以下流程，sourceTree等工具已经完美的支持了，鼠标点两下就完成了。简直是完美。
+
+## 简介
+
+Feature Branch Workflow是一种非常灵活的开发方式。对于一些规模比较大的团队，最好就是给特定的分支赋予不同的角色。除了**功能分支(feature branch)**，Gitflow Workflow还使用独立的分支来**准备发布(preparing)**，**维护(maintaining)**, 和**记录版本(recording releases)**。
+
+## 分支类型和流程
+
+下图能说明整个流程，只要你看得懂的话。该模式来自 [Nvie](https://link.jianshu.com/?t=http://nvie.com/posts/a-successful-git-branching-model/)
+
+![](http://nvie.com/img/git-model@2x.png)
+
+*   feature（多个、玫红）。主要是自己玩了，差不多的时候要合并回develop去。从不与master交互。
+*   develop（1个、黄色）。主要是和feature以及release交互。
+*   release（同一时间1个、绿色）。总是基于develop，最后又合并回develop。当然对应的tag跑到master这边去了。生命周期很短，只是为了发布
+*   hotfix（同一时间1个、红色）。总是基于master，并最后合并到master和develop。生命周期较短，用了修复bug或小粒度修改发布。
+*   master（1个蓝色）。没有什么东西，仅是一些关联的tag，因从不在master上开发。
+
+在这个模型中，master和develop都具有象征意义。master分支上的代码总是稳定的（stable build），随时可以发布出去。develop上的代码总是从feature上合并过来的，可以进行Nightly Builds，但不直接在develop上进行开发。当develop上的feature足够多以至于可以进行新版本的发布时，可以创建release分支。
+
+release分支基于develop，进行很简单的修改后就被合并到master，并打上tag，表示可以发布了。紧接着release将被合并到develop；此时develop可能往前跑了一段，出现合并冲突，需要手工解决冲突后再次合并。这步完成后就删除release分支。
+
+当从已发布版本中发现bug要修复时，就应用到hotfix分支了。hotfix基于master分支，完成bug修复或紧急修改后，要merge回master，打上一个新的tag，并merge回develop，删除hotfix分支。
+
+由此可见release和hotfix的生命周期都较短，master/develop虽然总是存在但却不常使用。
+
+## 分支详解
+
+### 主分支 （Historical Branches）
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/110201.jpg)
+
+主分支是所有开发活动的核心分支。所有的开发活动产生的输出物最终都会反映到主分支的代码中。主分支分为**master**分支和**development**分支。
+
+##### master 分支
+
+master分支上存放的应该是随时可供在生产环境中部署的代码（Production Ready state）。当开发活动告一段落，产生了一份新的可供部署的代码时，master分支上的代码会被更新。同时，每一次更新，最好添加对应的版本号标签（TAG）。
+
+##### develop分支
+
+develop分支是保存当前最新开发成果的分支。通常这个分支上的代码也是可进行每日夜间发布的代码（Nightly build）。因此这个分支有时也可以被称作整合分支（integration branch）。
+
+### 辅助分支
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/110249.jpg)
+
+辅助分支是用于组织解决特定问题的各种软件开发活动的分支。辅助分支主要用于组织软件新功能的并行开发、简化新功能开发代码的跟踪、辅助完成版本发布工作以及对生产代码的缺陷进行紧急修复工作。这些分支与主分支不同，通常只会在有限的时间范围内存在。
+
+辅助分支包括：
+
+1.  用于开发新功能时所使用的feature分支；
+2.  用于辅助版本发布的release分支；
+3.  用于修正生产代码中的缺陷的hotfix分支。
+
+以上这些分支都有固定的使用目的和分支操作限制。从单纯技术的角度说，这些分支与Git其他分支并没有什么区别，但通过命名，我们定义了使用这些分支的方法。
+
+#### feature 分支
+
+使用规范：
+
+1.  可以从develop分支发起feature分支
+2.  代码必须合并回develop分支
+3.  feature分支的命名可以使用除`master`，`develop`，`release-*`，`hotfix-*`之外的任何名称
+
+feature分支（有时也可以被叫做“topic分支”）通常是在开发一项新的软件功能的时候使用，这个分支上的代码变更最终合并回develop分支或者干脆被抛弃掉（例如实验性且效果不好的代码变更）。
+
+### release分支（preparing）
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/110328.jpg)
+
+使用规范：
+
+*   可以从develop分支派生
+*   必须合并回develop分支和master分支
+*   分支命名惯例：`release-*`
+
+release分支是为发布新的产品版本而设计的。在这个分支上的代码允许做小的缺陷修正、准备发布版本所需的各项说明信息（版本号、发布时间、编译时间等等）。通过在release分支上进行这些工作可以让develop分支空闲出来以接受新的feature分支上的代码提交，进入新的软件开发迭代周期。
+
+当develop分支上的代码已经包含了所有即将发布的版本中所计划包含的软件功能，并且已通过所有测试时，我们就可以考虑准备创建release分支了。而所有在当前即将发布的版本之外的业务需求一定要确保不能混到release分支之内（避免由此引入一些不可控的系统缺陷）。
+
+成功的派生了release分支，并被赋予版本号之后，develop分支就可以为“下一个版本”服务了。所谓的“下一个版本”是在当前即将发布的版本之后发布的版本。版本号的命名可以依据项目定义的版本号命名规则进行。
+
+### hotfix分支（maintaining）
+
+使用规范：
+
+*   可以从master分支派生
+*   必须合并回master分支和develop分支
+*   分支命名惯例：`hotfix-*`
+
+除了是计划外创建的以外，hotfix分支与release分支十分相似：都可以产生一个新的可供在生产环境部署的软件版本。
+
+当生产环境中的软件遇到了异常情况或者发现了严重到必须立即修复的软件缺陷的时候，就需要从master分支上指定的TAG版本派生hotfix分支来组织代码的紧急修复工作。
+
+这样做的显而易见的好处是不会打断正在进行的develop分支的开发工作，能够让团队中负责新功能开发的人与负责代码紧急修复的人并行的开展工作。
+
+## 问题
+
+#### 管理冲突
+
+1.  多个Feature 分支开发完成，提交到develop 分支时，修改了共同的模块。
+2.  release 分支或者hotfix 分支修改了bug合并回develop时，发现develop分支已经往前面走了一截。
+
+在执行可能有冲突的操作前，先查看一下 暂存区 和 工作目录，保证其中没有修改。
+
+比如使用`git stash`就可以把暂存区 和 工作目录的修改保存起来，让暂存区 和 工作目录处于干净的状态。
+
+## 更进一步
+
+Gitflow workflow 和pull request 组合起来使用，代码审查机制的加入，会让这个模式大放异彩。下一篇文章中， 我会详细介绍 代码审查😘😘😘😘。
+
+## 扩展：Forking Workflow
+
+Forking Workflow与以上讨论的工作流很不同，一个很重要的**区别**就是它不只是多个开发共享一个远程仓库(central repository)，而是每个开发者都拥有一个独立的服务端仓库。也就是说每个contributor都有两个仓库：本地私有的仓库和远程共享的仓库。
+
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/110353.jpg)
+
+Forking Workflow这种工作流主要好处就是每个开发者都拥有自己的远程仓库，可以将提交的commits推送到自己的远程仓库，但只有工程维护者才有权限push提交的commits到官方的仓库，其他开发者在没有授权的情况下不能push。Github很多**开源项目**都是采用Forking Workflow工作流。
+
+### 文章来源
+
+[Git版本控制与工作流](https://link.jianshu.com/?t=http://www.techug.com/git-2)
+
+[基于git的源代码管理模型——git flow](https://link.jianshu.com/?t=http://www.ituring.com.cn/article/56870
+
+## Git CI集成
+
+自动化的单元测试
+[Continuous Integration and Delivery - CircleCI](https://circleci.com/)
+
+
+## 代码Review — Reviewable
+
+[Reviewable - GitHub Code Reviews Done Right](https://reviewable.io/)
 
 # 保持你的 Git 提交记录的整洁
 
@@ -31,7 +411,6 @@
 
 提交功能是 Git 仓库的关键部分之一，不仅如此，**提交信息**也是仓库的生命日志。项目或者仓库在随着时间的推移不断演变（新功能不断加入，Bug 被不断修复，体系架构也被重构），提交信息成为了人们查看仓库所发生的变化或者怎么发生变化的地方。因此使用简短精确的提交信息反映出内部的变化是非常重要的。
 
-<!-- more -->
 
 ## 为什么有意义的提交记录非常重要？
 
@@ -118,7 +497,7 @@ Date: Wed May 2 08:12:20 2018 +0000
 
 现在轮到 `git rebase` 命令表演了。不管什么时候我们想要用 `git rebase` 命令修改一个特定的更改提交，我们首先要将我们分支的 HEAD 变基到我们想要修改的更改提交**之前**。在这个场景中，我们需要修改`页面导航视图`的更改提交。
 
-![](http://oc98nass3.bkt.clouddn.com/15295505160900.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15295505160900.jpg)
 
 现在，注意我们想要修改的更改提交之前的一个更改提交的哈希值；复制这个哈希值然后按照一下步骤进行操作：
 
@@ -289,13 +668,6 @@ pick aa0a35a867e 为导航添加样式
 
 虽然我们已经介绍了使用 Git 进行日常工作流程中出现的大多数常见和基本情况，但重写 Git 提交历史是一个巨大的话题，如果你已经熟悉上述建议，您可以在 [Git 官方文档](https://link.juejin.im/?target=https%3A%2F%2Fgit-scm.com%2Fbook%2Fen%2Fv2%2FGit-Tools-Rewriting-History)。快乐的 git'ing！
 
-
-## SSH KEY
-
-生产ssh key
-```
-ssh-keygen
-```
 
 ## 参考
 
