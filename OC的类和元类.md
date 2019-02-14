@@ -573,6 +573,27 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 }
 ```
 
+
++ load 作为 Objective-C 中的一个方法，与其它方法有很大的不同。只是一个在整个文件被加载到运行时，在 main 函数调用之前被 ObjC 运行时调用的钩子方法。其中关键字有这么几个：
+
+* 文件刚加载
+* main 函数之前
+* 钩子方法
+ 
+#### 针对提问进行整理学习
+
+Q1：load 方法是如何被调用的？
+
+A1：当 Objective-C 运行时初始化的时候，会通过 dyld_register_image_state_change_handler 在每次有新的镜像加入运行时的时候，进行回调。执行 load_images 将所有包含 load 方法的文件加入列表 loadable_classes ，然后从这个列表中找到对应的 load 方法的实现，调用 load 方法。
+
+Q2：load 方法会有为我们所知的这种调用顺序？
+
+* 规则一: 父类先于子类调用 
+* 规则二: 类先于分类调用
+
+
+[iOS认识load方法 - 多两口 - 博客园](https://www.cnblogs.com/xs514521/p/7010458.html)
+
 ### initialize
 
 **这个方法在第一次给某个类发送消息时调用**（比如实例化一个对象），并且只会调用一次。initialize方法实际上是一种惰性调用，也就是说如果一个类一直没被用到，那它的initialize方法也不会被调用，这一点有利于节约资源。
