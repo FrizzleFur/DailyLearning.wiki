@@ -6,7 +6,7 @@
 NSString *str = [[NSString alloc] initWithString:@"This is a string"];
 ```
 常说的实例对象其实是指向对象内存地址的指针。
-![实例对象.png](http://oc98nass3.bkt.clouddn.com/15112506999252.png)
+![实例对象.png](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15112506999252.png)
 
 ### 命名规范
 
@@ -17,7 +17,7 @@ OC的方法名可能很长，但是是为了避免歧义，在命名方面，先
 OC是一门极其动态语言，在编译器定义好的方法在运行期系统会查找、调用某方法的实现代码，才能真正确定所调用的方法，如果类无法立即响应某个Selector，就会启动消息转发流程。
 
 1. objc_msgSend传递消息
-![objc_msgSend](http://oc98nass3.bkt.clouddn.com/15112512635482.png)
+![objc_msgSend](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15112512635482.png)
 
 ```
 id returnValue = [someObject messageName: parameter];
@@ -58,14 +58,13 @@ method_imp->调用函数 通过函数指针调用函数
 2. 消息转发
 2.1 “动态方法解析”(`dynamic method resolution`) 查看所属的类是否能动态添加方法，已处理当前的未知选择子（unknown selector）.
 2.2 “完整的消息转发机制”（`full forwatding mechanism`）请接受者看看有没有其他对象能处理这个消息，如果可以就把消息转发给那个对象，如果没有”备援接受者”（`replacement receiver`）则启动完整的消息转发机制，运行期系统会把消息有关的全部细节封装到`NSInvocation`对象中，给receiver最后一次机会，设法解决这条未处理的消息.
-![消息转发](http://oc98nass3.bkt.clouddn.com/15112511322781.png)
+![消息转发](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15112511322781.png)
 `Selector`是方法选择器，里面存放的是方法的名字。对应方法的映射列表。
 `objc_msgSend`函数会一句及守着与Selector的类型来调用适当的方法，他会在方法接受者所属类中搜寻方法列表，如果找到了与Selector名称相符的方法。
 
 3. Method Swizzing
 使用`method_exchangeImplemetations`(`originalMethod, swappedMethod`);实现运行时的`Selector`交换
-![methodSwizzing](http://oc98nass3.bkt.clouddn.com/15112511121054.png)
-
+![methodSwizzing](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15112511121054.png)
 
 ## 类和元类
 
@@ -92,18 +91,18 @@ class对象在内存中存储的信息主要包括：
 2. superclass指针
 3. 类的属性信息（@property），类的成员变量信息（ivar）
 4. 类的对象方法信息（instance method），类的协议信息（protocol）
-![](http://oc98nass3.bkt.clouddn.com/15340396676516.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15340396676516.jpg)
 
 ### 1. 理解类的概念
 
 比起类，可能对象的概念更熟悉一点，这是对象的定义：
-![对象的结构体](http://oc98nass3.bkt.clouddn.com/15112508168734.png)
+![对象的结构体](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15112508168734.png)
 
 你会发现有一个定义成`Class`类型的`isa`，这是实例对象用以表明其所属类型的，指向`Class`对象的指针。通过`Class`搭建了类的继承体系(`class hirerarchy`)。
 
 其实类也是对象，打开定义的头文件，发现是用一个结构体来存储类的信息。
 
-![类的结构体](http://oc98nass3.bkt.clouddn.com/15112508358881.png)
+![类的结构体](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15112508358881.png)
 
 ```objc
 typedef struct objc_class *Class;
@@ -124,7 +123,7 @@ struct objc_class {
 类的结构体存放着该类的信息：类的方法列表，实例变量，协议，父类等信息。
 每个类的`isa`指针指向该类的所属类型元类(`metaClass`),用来表述类对象的数据。每个类仅有一个类对象，而每个类对象仅有一个与之相关的”元类”。
 比如一个继承`NSObjct`名叫SomeClass的类，其继承体系如下:
-![类的继承体系](http://oc98nass3.bkt.clouddn.com/15112508819933.png)
+![类的继承体系](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15112508819933.png)
 在`Objective-C`中任何的类定义都是对象。即在程序启动的时候任何类定义都对应于一块内存。在编译的时候，编译器会给每一个类生成一个且只生成一个”描述其定义的对象”,也就是水果公司说的类对象(`class object`),它是一个单例(`singleton`).
 因此,程序里的所有实例对象(`instance object`)都是在运行时由`Objective-C`的运行时库生成的，而这个类对象(`class object`)就是运行时库用来创建实例对象(`instance object`)的依据。
 
@@ -176,7 +175,7 @@ if ([objct class] == [SomeClass class]) {
 在这样的继承体系下，所有实例、类以及元类（`meta class`）都继承自一个基类。
 这意味着对于继承于`NSObject`的所有实例、类和元类，他们可以使用`NSObject`的所有实例方法，类和元类可以使用`NSObject`的所有类方法
 这些文字看起来莫名其妙难以理解，可以用一份图谱来展示这些关系：
-![类和元类](http://oc98nass3.bkt.clouddn.com/15112504019864.jpg)
+![类和元类](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15112504019864.jpg)
 
 如上图，对象是由按照类所定义的各个属性和方法“制造”的，类作为对象的模板，也可看成是对象。正如工厂里面的模子也是要专门制作模子的机器生产，`元类` (`meta class`)就是设计、管理 `类` (class)的角色。所以图上直观的表现出类和元类平行的父类链，表明实例方法和类方法都是并行继承的，每个对象都响应了根类的方法。
 
@@ -191,7 +190,7 @@ if ([objct class] == [SomeClass class]) {
 
 #### 类方法
 
-以`+`开头的方法是类方法。Objc中的类方法类似Java中的static静态方法，它是属于类本身的方法，不属于类的某一个实例对象，所以不需要实例化类，用类名即可使用，是将消息发送给类：
+以`+`开头的方法是类方法。Objc中的类方法类似Java中的static静态方法，它是属于**类本身的方法，不属于类的某一个实例对象**，所以不需要实例化类，用类名即可使用，是将消息发送给类：
 
 类方法可以独立于对象而执行，所以在其他的语言里面类方法有的时候被称为静态方法。
 
@@ -204,17 +203,61 @@ if ([objct class] == [SomeClass class]) {
 
 以`-`开头的方法是实例方法。它属于类的某一个或某几个实例对象，即类对象必须实例化后才可以使用的方法，将消息发送给实例对象：
 
-成员变量的值时存储在实例对象中的，因为只有当创建实例对象的时候才为成员变赋值。但是成员变量叫什么名字，是什么类型，只需要有一份就可以了。所以存储在class对象中。
+_成员变量的值时存储在实例对象中的_，因为只有当创建实例对象的时候才为成员变赋值。但是成员变量叫什么名字，是什么类型，只需要有一份就可以了。所以存储在class对象中。
 
 
-#### `self`到底是什么
+## self关键字
 
 `self`的规则大家需要记住下面的规则：
 
 1. 实例方法里面的`self`，是对象的首地址。
 2. 类方法里面的`self`，是`Class`.
 
-尽管在同一个类里面的使用`self`，但是`self`却有着不同的解读。在类方法里面的`self`，可以翻译成`class self`；在实例方法里面的`self`，应该被翻译成为`object self`。在类方法里面的`self`和实例方法里面的`self`有着本质上的不同，尽管他们的名字都叫`self`。
+* 尽管在同一个类里面的使用`self`，但是`self`却有着不同的解读。在类方法里面的`self`，可以翻译成`class self`；在实例方法里面的`self`，应该被翻译成为`object self`。在类方法里面的`self`和实例方法里面的`self`有着本质上的不同，尽管他们的名字都叫`self`。
+
+* 平常在构造方法里做一些初始化工作时都会写上这样的代码， self = [super init] 这里先调用父类的构造方法也符合上述的构造顺序问题，但疑惑的是，为什么 [super init] 要赋值给 self ？为什么需要使用 if 作校验？
+
+看如下一段代码
+
+```objc
+- (id)initWithString:(NSString *)aString
+{
+    self = [super init];
+    if (self)
+    {
+        instanceString = [aString retain];
+    }
+    return self;
+}
+```
+
+你所声明的每个方法都有两个隐藏参数：self和_cmd。
+
+```objc
+- (id)initWithString:(NSString *)aString;
+```
+将由编译器转换为以下函数调用：
+
+```objc
+id initWithString(id self, SEL _cmd, NSString *aString);
+```
+* 实际情况是，这self只是每个方法的隐藏参数。与任何其他参数一样，它从函数调用接收其值。
+* 方法需要知道要处理的数据。该self参数告诉类要处理的数据
+* 实际情况是编译器使用该self参数来解析对方法内的实例变量的任何引用。
+
+```objc
+[[MyClass alloc] initWithString:@"someString"]
+//转换成一个objc_msgSend调用
+MyClass *myObject2 = objc_msgSend(myObject1, initSelector, @"someString");
+```
+所以当我们到达方法的内部时，self已经有了一个值; 它的值是myObject1（即从[MyClass alloc]调用返回的已分配对象。这是必不可少的，因为没有它，super调用将不可能 - self编译器使用该值来发送调用：
+
+## super关键字
+
+回到 [super init] 这句代码，要注意，它不是被编译器转换成 objc_msgSend(super, @selector(init)) ，而是会被转换成 objc_msgSendSuper(self, @selector(init)) 。
+
+这里的 super 是一个编译器指令，和 self 指向同一个消息接受者，即当前调用方法的实例。他们两个的不同点在于：**super 会告诉编译器，执行 [super xxx] 时转换成 objc_msgSendSuper ，即要去父类的方法列表找，而不是本类**。
+
 
 #### 类方法和实例方法认知的误区
 
@@ -237,7 +280,7 @@ if ([objct class] == [SomeClass class]) {
 Objective-C 对象都是 C 语言结构体，所有的对象都包含一个类型为  isa 的指针，
 所有继承自 NSObject 的类实例化后的对象都会包含一个类型为 isa_t 的结构体。
 
-![](http://oc98nass3.bkt.clouddn.com/15340400765116.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15340400765116.jpg)
 
 从上图中可以看出，不只是实例会包含一个 isa 结构体，所有的类也有这么一个 isa。在 ObjC 中 Class 的定义也是一个名为 objc_class 的结构体，如下：
 
@@ -268,7 +311,7 @@ struct objc_class : objc_object {
 
 * class的isa指向meta-class
 当调用类方法时，通过class的isa找到meta-class，最后找到类方法的实现进行调用
-![](http://oc98nass3.bkt.clouddn.com/15340403445496.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15340403445496.jpg)
 
 * 当对象调用其父类对象方法的时候，又是怎么找到父类对象方法的呢？，此时就需要使用到class类对象superclass指针。
 
@@ -287,7 +330,7 @@ struct objc_class : objc_object {
 * 实例方法调用时，通过对象的 `isa` 在类中获取方法的实现
 * 类方法调用时，通过类的 `isa` 在**元类**中获取方法的实现
 
-![](http://oc98nass3.bkt.clouddn.com/15328565624560.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15328565624560.jpg)
 
 [从 NSObject 的初始化了解 isa](https://draveness.me/isa)
 
@@ -300,7 +343,6 @@ struct objc_class : objc_object {
 这是有效的，因为当您向Objective-C对象（如此处的NSCFString）发送消息时，运行时遵循对象的isa指针来获取对象的Class（在本例中为NSCFString类）。然后，类包含一个适用于该类的所有对象的方法列表和一个指向超类的指针，以查找继承的方法。运行时查看类和超类上的方法列表，找到与消息选择器匹配的方法（在上面的例子中，NSString的writeToFile:atomically:encoding:error ）。然后运行时调用该方法的函数（IMP）。
 
 重要的是，Class定义了什么样的消息可以发送给对象。
-
 
 ## 元类
 
@@ -513,12 +555,11 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 }
 ```
 
-* load方法会在程序启动就会调用，当装载类信息的时候就会调用。
+* **load方法会在程序启动就会调用，当装载类信息的时候就会调**用。
 * load方法在这个文件被程序装载时调用。只要是在Compile Sources中出现的文件总是会被装载，这与这个类是否被用到无关，因此load方法总是在main函数之前调用。
 * 如果一个类实现了load方法，在调用这个方法前会首先调用父类的load方法。而且这个过程是自动完成的，并不需要我们手动实现：
 * **由于调用load方法时的环境很不安全，我们应该尽量减少load方法的逻辑**。另一个原因是load方法是线程安全的，它内部使用了锁，所以我们应该避免线程阻塞在load方法中。
 * 优先调用类的load方法，之后调用分类的load方法。
-
 
 一个常见的使用场景是在load方法中实现`Method Swizzle`：
 
@@ -534,7 +575,7 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 
 ### initialize
 
-这个方法在第一次给某个类发送消息时调用（比如实例化一个对象），并且只会调用一次。initialize方法实际上是一种惰性调用，也就是说如果一个类一直没被用到，那它的initialize方法也不会被调用，这一点有利于节约资源。
+**这个方法在第一次给某个类发送消息时调用**（比如实例化一个对象），并且只会调用一次。initialize方法实际上是一种惰性调用，也就是说如果一个类一直没被用到，那它的initialize方法也不会被调用，这一点有利于节约资源。
 
 虽然initialize方法对一个类而言只会调用一次，但这里由于出现了两个类，所以调用两次符合规则，但不符合我们的需求。正确使用initialize方法的姿势如下：
 
@@ -554,7 +595,7 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 	3. load方法通常用来进行Method Swizzle，initialize方法一般用于初始化全局变量或静态变量。
 	4. load和initialize方法内部使用了锁，因此它们是线程安全的。实现时要尽可能保持简单，避免阻塞线程，不要再使用锁。
 
-**load先在main函数之前加载，初始化类，然后initialize是类的一个懒加载**，如果没有使用这个类就不回去调用这个方法，默认只加载一次，而且发生在init方法之前。还有,创建子类的时候，子类会去调用父类的 + initialize 方法。
+*load先在main函数之前加载，初始化类，然后initialize是类的一个懒加载*，如果没有使用这个类就不回去调用这个方法，默认只加载一次，而且发生在init方法之前。还有,创建子类的时候，子类会去调用父类的 + initialize 方法。
 
 #### initialize方法和init区别详解
 
@@ -583,9 +624,10 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 @end  
 ```
 
-![](http://oc98nass3.bkt.clouddn.com/15335755081498.jpg)
+![](http://pic-mike.oss-cn-hongkong.aliyuncs.com/qiniu/15335755081498.jpg)
 
-从以上图中可以看出，
+从以上图中可以看出
+
 - Father类实例化3次，initialize执行一次，init执行3次
 - Son继承自Father,当Son实例化一次的时候，其它父类中的initialize执行一次,init方法执行一次
 
@@ -594,6 +636,22 @@ typedef OBJC_ENUM(uintptr_t, objc_AssociationPolicy) {
 initialize在这个类第一次被调用的时候比如[[class alloc] init]会调用一次initialize方法,不管创建多少次这个类,都只会调用一次这个方法,我们用它来初始化静态变量,而init方法是只要这个类被调用,就会调用这个init方法,这个类被调用几次,这个init方法就会被调用几次,当有一个类继承这个类,是这个类的子类的时候,当子类被调用的时候比如子类被[[class alloc] init]的时候,父类的initialize和init方法都会被调用一次,
 
 在程序运行过程中，它会在你程序中每个类调用一次initialize。这个调用的时间发生在你的类接收到消息之前，但是在它的父类接收到initialize之后。
+
+### 设计一个类的interface
+
+类与接口的设计原则 - 电视和遥控器
+我喜欢将Class和interface的关系比喻成电视+遥控器，那么objc中的消息机制就可以理解成：
+
+用户（caller）通过遥控器（interface）上的按钮（methods）发送红外线（message）来操纵电视（object）
+
+所以，有没有遥控器，电视都在那儿，也就是说，有没有interface，class都是存在的，只是这种存在并没有意义，就好像这个电视没人会打开，没人会用，没人能看，一堆废铁摆在那儿。
+
+所以，在设计一个类的interface的时候，如同在设计遥控器应该有怎样功能的按钮，要从调用者的角度出发，区分边界，应该时刻有以下几点考虑：
+
+这个方法或属性真的属于这个类的职责么？（电视遥控器能遥控空调？）
+这个方法或属性真的必须放在.h中（而不是放在.m的类扩展中）么？
+调用者必须看文档才能知道这个类该如何使用么？（同一个业务需要调用者按顺序调用多次（而不是将这些细节隐藏，同时提供一个简洁的接口）才行）
+调用者是否可以很容易发现类内部的变量和实现方式？（脑补下电视里面一块电路板漏在外面半截- -）
 
 ## 总结
 
@@ -617,11 +675,14 @@ initialize在这个类第一次被调用的时候比如[[class alloc] init]会�
 1. [Objective-C特性：Runtime](http://www.jianshu.com/p/25a319aee33d)
 2. [Effective Objective C 2.0](https://book.douban.com/subject/25829244/)
 3. [Objective-C Runtime](http://tech.glowing.com/cn/objective-c-runtime/)
-4. [Objective-C 中的元类（meta class）是什么？](http://ios.jobbole.com/81657/)
-5. [What is a meta-class in Objective-C?](http://www.cocoawithlove.com/2010/01/what-is-meta-class-in-objective-c.html)
-6. [iOS底层原理总结 - 探寻OC对象的本质 - 简书](https://www.jianshu.com/p/aa7ccadeca88#iOS%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E6%80%BB%E7%BB%93%20-%20%E6%8E%A2%E5%AF%BBOC%E5%AF%B9%E8%B1%A1%E7%9A%84%E6%9C%AC%E8%B4%A8)
-7. [Classes and metaclasses](http://www.sealiesoftware.com/blog/archive/2009/04/14/objc_explain_Classes_and_metaclasses.html) 这篇文章主要为我们阐述在OC面向对象思想中，对象，类和元类的关系，类作为对象的角度去看OC是如何管理对象、类、元类之间的关系的。
-8. [Objective-C中的实例方法、类方法、Category、Protocol | 程序员说](http://www.devtalking.com/articles/method-category-protocol/)
-9. [iOS分类(category),类扩展(extension)—史上最全攻略 - 简书](https://www.jianshu.com/p/9e827a1708c6)
-10. [iOS底层原理总结 - Category的本质 - 简书](https://www.jianshu.com/p/fa66c8be42a2)
-11. [Category的本质<一> - 简书](https://www.jianshu.com/p/da463f413de7)
+4. [由 NSObject *obj 引发的一二事儿 - 掘金](https://juejin.im/post/5b63b857e51d455f5f4d1d74)
+5. [Objective-C 中的元类（meta class）是什么？](http://ios.jobbole.com/81657/)
+6. [What is a meta-class in Objective-C?](http://www.cocoawithlove.com/2010/01/what-is-meta-class-in-objective-c.html)
+7. [iOS底层原理总结 - 探寻OC对象的本质 - 简书](https://www.jianshu.com/p/aa7ccadeca88#iOS%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E6%80%BB%E7%BB%93%20-%20%E6%8E%A2%E5%AF%BBOC%E5%AF%B9%E8%B1%A1%E7%9A%84%E6%9C%AC%E8%B4%A8)
+8. [将`super init`分配给self时意味着什么？](http://www.cocoawithlove.com/2009/04/what-does-it-mean-when-you-assign-super.html)
+9. [Classes and metaclasses](http://www.sealiesoftware.com/blog/archive/2009/04/14/objc_explain_Classes_and_metaclasses.html) 这篇文章主要为我们阐述在OC面向对象思想中，对象，类和元类的关系，类作为对象的角度去看OC是如何管理对象、类、元类之间的关系的。
+10. [Objective-C中的实例方法、类方法、Category、Protocol | 程序员说](http://www.devtalking.com/articles/method-category-protocol/)
+11. [iOS分类(category),类扩展(extension)—史上最全攻略 - 简书](https://www.jianshu.com/p/9e827a1708c6)
+12. [iOS底层原理总结 - Category的本质 - 简书](https://www.jianshu.com/p/fa66c8be42a2)
+13. [Category的本质<一> - 简书](https://www.jianshu.com/p/da463f413de7)
+14. [objc@interface的设计哲学与设计技巧 · sunnyxx的技术博客](https://blog.sunnyxx.com/2014/04/13/objc_dig_interface/)
